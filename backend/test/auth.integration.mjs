@@ -210,9 +210,12 @@ await test('migration, shared user, password login, session and game relations',
     await testAuth.api.signOut({ headers });
     assert.equal(await testAuth.api.getSession({ headers }), null);
   } finally {
-    await db?.close();
-    await fixture?.end();
-    await admin.query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);
-    await admin.end();
+    // Le nettoyage ne doit pas masquer l'erreur d'origine du test.
+    await db?.close().catch((error) => console.error('nettoyage db:', error.message));
+    await fixture?.end().catch((error) => console.error('nettoyage fixture:', error.message));
+    await admin
+      .query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`)
+      .catch((error) => console.error('nettoyage base de test:', error.message));
+    await admin.end().catch((error) => console.error('nettoyage admin:', error.message));
   }
 });
