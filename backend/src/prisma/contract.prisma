@@ -131,3 +131,10 @@ model Capture {
 
 
 }
+
+model Image {
+  idImage  Int    @id @default(autoincrement())
+  cle      String @unique
+  typeMime String
+  contenu  Bytes
+}

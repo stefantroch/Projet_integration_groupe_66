@@ -16,6 +16,10 @@
       "model": "Capture",
       "namespace": "public"
     },
+    "Image": {
+      "model": "Image",
+      "namespace": "public"
+    },
     "Trophee": {
       "model": "Trophee",
       "namespace": "public"
@@ -521,6 +525,57 @@
               },
               "namespaceId": "public",
               "table": "Capture"
+            }
+          },
+          "Image": {
+            "fields": {
+              "cle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contenu": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "idImage": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "typeMime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "cle": {
+                  "column": "cle"
+                },
+                "contenu": {
+                  "column": "contenu"
+                },
+                "idImage": {
+                  "column": "idImage"
+                },
+                "typeMime": {
+                  "column": "typeMime"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Image"
             }
           },
           "Session": {
@@ -1288,6 +1343,48 @@
               },
               "uniques": []
             },
+            "Image": {
+              "columns": {
+                "cle": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "contenu": {
+                  "codecId": "pg/bytea@1",
+                  "nativeType": "bytea",
+                  "nullable": false
+                },
+                "idImage": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "typeMime": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "idImage"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "cle"
+                  ]
+                }
+              ]
+            },
             "Trophee": {
               "columns": {
                 "conditionObtention": {
@@ -1767,7 +1864,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "627360f09f3abf8a9c7d5725f4784c8db3747ca130941faee3b3246cb45a14c4"
+    "storageHash": "c4bf8247154e55d567caac3b52754f6230b4e0bd70757660e2e9e90dffa56ed1"
   },
   "capabilities": {
     "postgres": {

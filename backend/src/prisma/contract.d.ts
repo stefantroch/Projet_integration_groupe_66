@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'627360f09f3abf8a9c7d5725f4784c8db3747ca130941faee3b3246cb45a14c4'>;
+  StorageHashBase<'c4bf8247154e55d567caac3b52754f6230b4e0bd70757660e2e9e90dffa56ed1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -289,6 +289,12 @@ export type FieldOutputTypes = {
       readonly idUtilisateur: CodecTypes['pg/int4@1']['output'];
       readonly score: CodecTypes['pg/float8@1']['output'];
     };
+    readonly Image: {
+      readonly cle: CodecTypes['pg/text@1']['output'];
+      readonly contenu: CodecTypes['pg/bytea@1']['output'];
+      readonly idImage: CodecTypes['pg/int4@1']['output'];
+      readonly typeMime: CodecTypes['pg/text@1']['output'];
+    };
     readonly Session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly expiresAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -371,6 +377,12 @@ export type FieldInputTypes = {
       readonly idCapture: CodecTypes['pg/int4@1']['input'];
       readonly idUtilisateur: CodecTypes['pg/int4@1']['input'];
       readonly score: CodecTypes['pg/float8@1']['input'];
+    };
+    readonly Image: {
+      readonly cle: CodecTypes['pg/text@1']['input'];
+      readonly contenu: CodecTypes['pg/bytea@1']['input'];
+      readonly idImage: CodecTypes['pg/int4@1']['input'];
+      readonly typeMime: CodecTypes['pg/text@1']['input'];
     };
     readonly Session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -455,6 +467,12 @@ export type StorageColumnTypes = {
       readonly idUtilisateur: CodecTypes['pg/int4@1']['output'];
       readonly score: CodecTypes['pg/float8@1']['output'];
     };
+    readonly Image: {
+      readonly cle: CodecTypes['pg/text@1']['output'];
+      readonly contenu: CodecTypes['pg/bytea@1']['output'];
+      readonly idImage: CodecTypes['pg/int4@1']['output'];
+      readonly typeMime: CodecTypes['pg/text@1']['output'];
+    };
     readonly session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly expiresAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -537,6 +555,12 @@ export type StorageColumnInputTypes = {
       readonly idCapture: CodecTypes['pg/int4@1']['input'];
       readonly idUtilisateur: CodecTypes['pg/int4@1']['input'];
       readonly score: CodecTypes['pg/float8@1']['input'];
+    };
+    readonly Image: {
+      readonly cle: CodecTypes['pg/text@1']['input'];
+      readonly contenu: CodecTypes['pg/bytea@1']['input'];
+      readonly idImage: CodecTypes['pg/int4@1']['input'];
+      readonly typeMime: CodecTypes['pg/text@1']['input'];
     };
     readonly session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -632,6 +656,13 @@ export namespace Models {
     utilisateur: public_Utilisateur;
     readonly [RelationKeys]?: 'animal' | 'utilisateur';
   };
+  export type public_Image = {
+    cle: CodecTypes['pg/text@1']['output'];
+    contenu: CodecTypes['pg/bytea@1']['output'];
+    idImage: CodecTypes['pg/int4@1']['output'];
+    typeMime: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Session = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     expiresAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -693,6 +724,7 @@ export declare const models: {
     Animal: Models.public_Animal;
     AnimalDebloque: Models.public_AnimalDebloque;
     Capture: Models.public_Capture;
+    Image: Models.public_Image;
     Session: Models.public_Session;
     Trophee: Models.public_Trophee;
     TropheeUtilisateur: Models.public_TropheeUtilisateur;
@@ -1032,6 +1064,38 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Image: {
+              columns: {
+                readonly cle: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly contenu: {
+                  readonly nativeType: 'bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                };
+                readonly idImage: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly typeMime: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['idImage'] };
+              uniques: readonly [{ readonly columns: readonly ['cle'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly session: {
               columns: {
                 readonly createdAt: {
@@ -1329,6 +1393,7 @@ type ContractBase = Omit<
       readonly model: 'AnimalDebloque';
     };
     readonly Capture: { readonly namespace: 'public' & NamespaceId; readonly model: 'Capture' };
+    readonly Image: { readonly namespace: 'public' & NamespaceId; readonly model: 'Image' };
     readonly Trophee: { readonly namespace: 'public' & NamespaceId; readonly model: 'Trophee' };
     readonly TropheeUtilisateur: {
       readonly namespace: 'public' & NamespaceId;
@@ -1654,6 +1719,37 @@ type ContractBase = Omit<
                 readonly idCapture: { readonly column: 'idCapture' };
                 readonly idUtilisateur: { readonly column: 'idUtilisateur' };
                 readonly score: { readonly column: 'score' };
+              };
+            };
+          };
+          readonly Image: {
+            readonly fields: {
+              readonly cle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly contenu: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly idImage: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly typeMime: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Image';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly cle: { readonly column: 'cle' };
+                readonly contenu: { readonly column: 'contenu' };
+                readonly idImage: { readonly column: 'idImage' };
+                readonly typeMime: { readonly column: 'typeMime' };
               };
             };
           };

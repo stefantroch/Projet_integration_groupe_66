@@ -1,4 +1,5 @@
 import { getApi } from "@/lib/api";
+import { urlImage } from "@/lib/images";
 
 // Une fiche animal telle que renvoyée par GET /api/animaux
 // (debloque = true/false pour le joueur connecté)
@@ -39,6 +40,6 @@ export async function chargerHabitats(): Promise<Habitat[]> {
     animaux: liste,
     debloques: liste.filter((a) => a.debloque).length,
     total: liste.length,
-    imageUrl: null, // à remplacer par l'URL venant de la base de données
+    imageUrl: urlImage(`habitat:${nom}`), // image stockée en base sous la clé "habitat:<nom>"
   }));
 }

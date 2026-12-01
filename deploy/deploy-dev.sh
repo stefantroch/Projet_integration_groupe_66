@@ -52,6 +52,9 @@ TARGET=$(node -p "require(\"./src/prisma/contract.json\").storage.storageHash")
 node node_modules/prisma/dist/prisma.js db migrate --to "$TARGET" --yes --confirm backend
 '
 
+# Charge les images (table Image + lien des animaux). Relançable sans doublons.
+docker compose run --rm --no-deps backend node scripts/seed-images.ts
+
 docker compose up -d --no-deps --force-recreate backend frontend recognition
 
 DEADLINE=$((SECONDS + 300))
