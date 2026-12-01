@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
   Platform,
 } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import Constants from "expo-constants";
 import { colors, fonts, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
@@ -59,6 +59,9 @@ export default function CollectionScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Animal | null>(null);
+  // Id de l'animal à ouvrir automatiquement (venant de la capture)
+  const { animalId } = useLocalSearchParams<{ animalId?: string }>();
+  const ficheOuverte = useRef<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -69,8 +72,16 @@ export default function CollectionScreen() {
         try {
           const list = await getApi<Animal[]>("/animaux");
           // Ordre de l'id (comme un Pokédex)
-          if (actif)
-            setAnimals([...list].sort((a, b) => a.idAnimal - b.idAnimal));
+          if (actif) {
+            const triees = [...list].sort((a, b) => a.idAnimal - b.idAnimal);
+            setAnimals(triees);
+            // Ouverture automatique de la fiche après une capture (une seule fois)
+            if (animalId && ficheOuverte.current !== animalId) {
+              const cible = triees.find((a) => String(a.idAnimal) === animalId);
+              if (cible) setSelected(cible);
+              ficheOuverte.current = animalId;
+            }
+          }
         } catch (e) {
           if (actif)
             setError(e instanceof Error ? e.message : "Erreur de chargement");
@@ -81,7 +92,7 @@ export default function CollectionScreen() {
       return () => {
         actif = false;
       };
-    }, []),
+    }, [animalId]),
   );
 
   const unlockedCount = animals.filter((a) => a.debloque).length;
