@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { authClient } from "@/lib/auth-client";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 import { Link, router } from "expo-router";
 
 export default function LoginForm() {
@@ -27,6 +27,7 @@ export default function LoginForm() {
 
       <TextInput
         placeholder="Email"
+        placeholderTextColor={colors.textMuted}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -34,6 +35,7 @@ export default function LoginForm() {
       />
       <TextInput
         placeholder="Mot de passe"
+        placeholderTextColor={colors.textMuted}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -56,48 +58,53 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 400,
     alignSelf: "center",
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     padding: 24,
     gap: 14,
   },
   logo: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: colors.green,
+    fontFamily: fonts.extrabold,
+    color: colors.accent,
     textAlign: "center",
   },
   title: {
     fontSize: 32,
-    color: colors.green,
+    fontFamily: fonts.extrabold,
+    color: colors.text,
     textAlign: "center",
     marginBottom: 8,
   },
   input: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
+    borderRadius: 14,
     padding: 12,
     color: colors.text,
+    fontFamily: fonts.regular,
   },
   error: {
     color: colors.error,
+    fontFamily: fonts.regular,
   },
   button: {
-    backgroundColor: colors.green,
+    backgroundColor: colors.accent,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: radius.pill,
     alignItems: "center",
   },
   buttonText: {
-    color: colors.white,
+    color: colors.background,
     fontSize: 16,
+    fontFamily: fonts.bold,
   },
   link: {
-    color: colors.green,
+    color: colors.accent,
     textAlign: "center",
+    fontFamily: fonts.semibold,
   },
 });

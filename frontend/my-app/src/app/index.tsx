@@ -1,7 +1,7 @@
 import { ActivityIndicator, View, StyleSheet } from "react-native";
 import { Redirect } from "expo-router";
 import LoginForm from "@/components/login-form";
-import { colors } from "@/constants/colors";
+import { colors } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
 
 export default function HomeScreen() {
@@ -15,7 +15,7 @@ export default function HomeScreen() {
       <View style={styles.container}>
         <ActivityIndicator
           size="large"
-          color={colors.green}
+          color={colors.accent}
           accessibilityLabel="Vérification de la session"
         />
       </View>

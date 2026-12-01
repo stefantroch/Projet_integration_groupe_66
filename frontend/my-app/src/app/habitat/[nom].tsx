@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 import { chargerHabitats, type Habitat } from "@/lib/habitats";
 import { BarreProgression, ImageHabitat } from "@/components/habitat-ui";
 
@@ -30,7 +30,7 @@ export default function HabitatDetailScreen() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.green} />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -111,8 +111,6 @@ export default function HabitatDetailScreen() {
   );
 }
 
-const MUTED = "#566056";
-
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: {
@@ -125,34 +123,39 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   backButton: { alignSelf: "flex-start", paddingVertical: 12 },
-  back: { color: colors.green, fontSize: 16, fontWeight: "bold" },
-  title: { fontSize: 32, fontWeight: "bold", color: colors.green },
-  subtitle: { fontSize: 16, color: MUTED, marginBottom: 12 },
+  back: { color: colors.accent, fontSize: 16, fontFamily: fonts.semibold },
+  title: { fontSize: 32, fontFamily: fonts.extrabold, color: colors.text },
+  subtitle: {
+    fontSize: 16,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    marginBottom: 12,
+  },
 
   summary: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     padding: 16,
     gap: 10,
   },
-  summaryLabel: { fontSize: 16, fontWeight: "bold", color: MUTED },
+  summaryLabel: { fontSize: 16, fontFamily: fonts.semibold, color: colors.textSoft },
 
-  sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.green, marginTop: 12 },
+  sectionTitle: { fontSize: 20, fontFamily: fonts.bold, color: colors.text, marginTop: 12 },
 
   list: { gap: 10 },
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.white,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderRadius: radius.tabActive,
     padding: 14,
   },
-  cardLocked: { backgroundColor: "#EFEDE4" },
+  cardLocked: { backgroundColor: colors.surfaceAlt },
   info: { flex: 1, gap: 2 },
-  animalNom: { fontSize: 18, fontWeight: "bold", color: colors.green },
-  animalNomLocked: { color: MUTED },
-  animalFamille: { fontSize: 14, color: MUTED },
+  animalNom: { fontSize: 18, fontFamily: fonts.bold, color: colors.text },
+  animalNomLocked: { color: colors.textMuted },
+  animalFamille: { fontSize: 14, fontFamily: fonts.regular, color: colors.textMuted },
   cadenas: { fontSize: 22 },
 });

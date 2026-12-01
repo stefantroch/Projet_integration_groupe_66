@@ -14,7 +14,7 @@ import { File as ExpoFile } from "expo-file-system";
 import { fetch } from "expo/fetch";
 import * as ImagePicker from "expo-image-picker";
 import { API_URL, authClient } from "@/lib/auth-client";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 
 type ResultatCapture = {
   statut: "reconnu" | "incertain" | "inconnu";
@@ -167,7 +167,7 @@ export default function CaptureScreen() {
           style={[styles.button, analyseEnCours && { opacity: 0.6 }]}
         >
           {analyseEnCours ? (
-            <ActivityIndicator color={colors.white} />
+            <ActivityIndicator color={colors.background} />
           ) : (
             <Text style={styles.buttonText}>Reconnaître l’animal</Text>
           )}
@@ -209,44 +209,50 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 20,
   },
-  title: { fontSize: 32, color: colors.green, textAlign: "center" },
+  title: {
+    fontSize: 32,
+    fontFamily: fonts.extrabold,
+    color: colors.text,
+    textAlign: "center",
+  },
   preview: {
     width: "100%",
     maxWidth: 400,
     aspectRatio: 4 / 3,
     alignSelf: "center",
-    borderRadius: 20,
+    borderRadius: radius.card,
   },
   placeholder: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.border,
     borderStyle: "dashed",
     alignItems: "center",
     justifyContent: "center",
   },
-  previewText: { color: colors.text },
+  previewText: { color: colors.textMuted, fontFamily: fonts.regular },
   resultat: {
-    color: colors.green,
+    color: colors.accent,
     fontSize: 18,
+    fontFamily: fonts.semibold,
     textAlign: "center",
     marginBottom: 8,
   },
-  error: { color: colors.error, textAlign: "center" },
+  error: { color: colors.error, textAlign: "center", fontFamily: fonts.regular },
   button: {
     width: "100%",
     maxWidth: 400,
     alignSelf: "center",
-    backgroundColor: colors.green,
+    backgroundColor: colors.accent,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: radius.pill,
     alignItems: "center",
   },
-  buttonText: { color: colors.white, fontSize: 16 },
+  buttonText: { color: colors.background, fontSize: 16, fontFamily: fonts.bold },
   secondaryButton: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.accent,
   },
-  secondaryButtonText: { color: colors.green },
+  secondaryButtonText: { color: colors.accent },
 });

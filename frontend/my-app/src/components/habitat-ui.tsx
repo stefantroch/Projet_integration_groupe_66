@@ -1,7 +1,5 @@
 import { View, Text, Image, StyleSheet } from "react-native";
-import { colors } from "@/constants/colors";
-
-const MUTED = "#566056";
+import { colors, fonts, radius } from "@/constants/theme";
 
 // Photo de l'habitat. Tant qu'aucune URL n'est fournie (imageUrl = null),
 // rien n'est affiché.
@@ -33,16 +31,26 @@ export function BarreProgression({ valeur, total }: { valeur: number; total: num
 }
 
 const styles = StyleSheet.create({
-  image: { width: "100%", borderRadius: 16, backgroundColor: "#E4E1D4" },
+  image: {
+    width: "100%",
+    borderRadius: radius.cardImage,
+    backgroundColor: colors.surfaceActive,
+  },
 
   progressionLigne: { flexDirection: "row", alignItems: "center", gap: 10 },
   piste: {
     flex: 1,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#E4E1D4",
+    backgroundColor: colors.surfaceActive,
     overflow: "hidden",
   },
-  remplissage: { height: "100%", backgroundColor: colors.green, borderRadius: 5 },
-  progressionTexte: { fontSize: 14, fontWeight: "bold", color: MUTED, minWidth: 48, textAlign: "right" },
+  remplissage: { height: "100%", backgroundColor: colors.accent, borderRadius: 5 },
+  progressionTexte: {
+    fontSize: 14,
+    fontFamily: fonts.bold,
+    color: colors.textMuted,
+    minWidth: 48,
+    textAlign: "right",
+  },
 });
