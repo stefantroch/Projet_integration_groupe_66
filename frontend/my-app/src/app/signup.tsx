@@ -1,6 +1,6 @@
 import { View, StyleSheet } from "react-native";
 import SignupForm from "@/components/signup-form";
-import { colors } from "@/constants/colors";
+import { colors } from "@/constants/theme";
 
 export default function SignupScreen() {
   return (

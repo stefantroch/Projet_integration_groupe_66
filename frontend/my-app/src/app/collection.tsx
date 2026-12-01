@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import Constants from "expo-constants";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
 
 const devHost = Constants.expoConfig?.hostUri?.split(":")[0] ?? "localhost";
@@ -40,8 +40,6 @@ const hasImage = (imageFiche: string) => /^https?:\/\//.test(imageFiche);
 // true  => les animaux non débloqués affichent "???"
 // false => le nom reste visible mais grisé
 const HIDE_LOCKED_NAMES = false;
-
-const MUTED = "#566056";
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 
@@ -92,7 +90,7 @@ export default function CollectionScreen() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.green} />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -277,33 +275,38 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backButton: { alignSelf: "flex-start", paddingVertical: 12 },
-  back: { color: colors.green, fontSize: 16, fontWeight: "bold" },
-  title: { fontSize: 32, fontWeight: "bold", color: colors.green },
-  subtitle: { fontSize: 16, color: MUTED, marginBottom: 12 },
-  empty: { fontSize: 14, color: MUTED, marginTop: 16 },
+  back: { color: colors.accent, fontSize: 16, fontFamily: fonts.semibold },
+  title: { fontSize: 32, fontFamily: fonts.extrabold, color: colors.text },
+  subtitle: {
+    fontSize: 16,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    marginBottom: 12,
+  },
+  empty: { fontSize: 14, fontFamily: fonts.regular, color: colors.textMuted, marginTop: 16 },
 
   summary: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     paddingVertical: 18,
     paddingHorizontal: 20,
     gap: 10,
     marginBottom: 16,
   },
   summaryRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
-  summaryCount: { fontSize: 36, fontWeight: "bold", color: colors.green },
-  summaryLabel: { fontSize: 16, fontWeight: "bold", color: MUTED },
+  summaryCount: { fontSize: 36, fontFamily: fonts.extrabold, color: colors.accent },
+  summaryLabel: { fontSize: 16, fontFamily: fonts.semibold, color: colors.textSoft },
   summaryTrack: {
     height: 12,
     borderRadius: 6,
-    backgroundColor: "#E4E1D4",
+    backgroundColor: colors.surfaceActive,
     overflow: "hidden",
   },
   summaryFill: {
     height: "100%",
-    backgroundColor: colors.green,
+    backgroundColor: colors.accent,
     borderRadius: 6,
   },
 
@@ -317,13 +320,13 @@ const styles = StyleSheet.create({
     width: "48%",
     alignItems: "center",
     gap: 8,
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     padding: 12,
   },
-  cardLocked: { backgroundColor: "#EFEDE4", borderColor: "#C9C6B8" },
+  cardLocked: { backgroundColor: colors.surfaceAlt },
 
   imageWrapper: {
     width: "100%",
@@ -335,22 +338,22 @@ const styles = StyleSheet.create({
   imageLocked: { opacity: 0.35 },
   placeholder: { fontSize: 56 },
 
-  name: { fontSize: 16, fontWeight: "bold", color: colors.green },
-  nameLocked: { color: MUTED },
+  name: { fontSize: 16, fontFamily: fonts.bold, color: colors.text },
+  nameLocked: { color: colors.textMuted },
 
   pill: {
-    borderRadius: 999,
+    borderRadius: radius.pill,
     paddingVertical: 4,
     paddingHorizontal: 10,
   },
-  pillUnlocked: { backgroundColor: colors.green },
-  pillUnlockedText: { color: colors.white, fontSize: 12, fontWeight: "bold" },
-  pillLocked: { backgroundColor: "#E4E1D4" },
-  pillLockedText: { color: MUTED, fontSize: 12, fontWeight: "bold" },
+  pillUnlocked: { backgroundColor: colors.accent },
+  pillUnlockedText: { color: colors.background, fontSize: 12, fontFamily: fonts.bold },
+  pillLocked: { backgroundColor: colors.surfaceActive },
+  pillLockedText: { color: colors.textMuted, fontSize: 12, fontFamily: fonts.bold },
 
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
@@ -360,9 +363,9 @@ const styles = StyleSheet.create({
     maxWidth: 500,
     maxHeight: "85%",
     backgroundColor: colors.background,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     padding: 16,
     gap: 12,
   },
@@ -371,23 +374,33 @@ const styles = StyleSheet.create({
   sheetImageWrapper: {
     width: "100%",
     aspectRatio: 1.4,
-    backgroundColor: colors.white,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderRadius: radius.cardImage,
     alignItems: "center",
     justifyContent: "center",
     padding: 8,
   },
   sheetPlaceholder: { fontSize: 72 },
-  sheetTitle: { fontSize: 28, fontWeight: "bold", color: colors.green },
+  sheetTitle: { fontSize: 28, fontFamily: fonts.extrabold, color: colors.text },
   factRow: { gap: 2 },
-  factLabel: { fontSize: 12, fontWeight: "bold", color: MUTED, textTransform: "uppercase" },
-  factValue: { fontSize: 16, color: colors.green },
-  sheetDescription: { fontSize: 16, color: colors.text, lineHeight: 24 },
+  factLabel: {
+    fontSize: 12,
+    fontFamily: fonts.bold,
+    color: colors.textMuted,
+    textTransform: "uppercase",
+  },
+  factValue: { fontSize: 16, fontFamily: fonts.regular, color: colors.textSoft },
+  sheetDescription: {
+    fontSize: 16,
+    fontFamily: fonts.regular,
+    color: colors.text,
+    lineHeight: 24,
+  },
   closeButton: {
-    backgroundColor: colors.green,
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radius.pill,
     paddingVertical: 12,
     alignItems: "center",
   },
-  closeText: { color: colors.white, fontSize: 16, fontWeight: "bold" },
+  closeText: { color: colors.background, fontSize: 16, fontFamily: fonts.bold },
 });

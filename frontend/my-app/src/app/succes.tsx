@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { router } from "expo-router";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
@@ -19,7 +19,7 @@ const devHost = Constants.expoConfig?.hostUri?.split(":")[0] ?? "localhost";
 const API_URL =
   process.env.EXPO_PUBLIC_API_URL ??
   (Platform.OS === "web" ? "http://localhost:3000" : `http://${devHost}:3000`);
-  
+
 // Réponse de GET /api/badges
 type Badge = {
   idTrophee: number;
@@ -44,8 +44,6 @@ const badgeImage = (icone: string) =>
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("fr-BE", { day: "numeric", month: "long", year: "numeric" });
-
-const MUTED = "#566056";
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 
@@ -93,7 +91,7 @@ export default function SuccesScreen() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.green} />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -202,62 +200,72 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backButton: { alignSelf: "flex-start", paddingVertical: 12 },
-  back: { color: colors.green, fontSize: 16, fontWeight: "bold" },
-  title: { fontSize: 32, fontWeight: "bold", color: colors.green },
-  subtitle: { fontSize: 16, color: MUTED, marginBottom: 12 },
+  back: { color: colors.accent, fontSize: 16, fontFamily: fonts.semibold },
+  title: { fontSize: 32, fontFamily: fonts.extrabold, color: colors.text },
+  subtitle: {
+    fontSize: 16,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    marginBottom: 12,
+  },
 
   summary: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     paddingVertical: 18,
     paddingHorizontal: 20,
     gap: 10,
   },
   summaryRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
-  summaryCount: { fontSize: 36, fontWeight: "bold", color: colors.green },
-  summaryLabel: { fontSize: 16, fontWeight: "bold", color: MUTED },
+  summaryCount: { fontSize: 36, fontFamily: fonts.extrabold, color: colors.accent },
+  summaryLabel: { fontSize: 16, fontFamily: fonts.semibold, color: colors.textSoft },
   summaryTrack: {
     height: 12,
     borderRadius: 6,
-    backgroundColor: "#E4E1D4",
+    backgroundColor: colors.surfaceActive,
     overflow: "hidden",
   },
-  summaryFill: { height: "100%", backgroundColor: colors.green, borderRadius: 6 },
-  summaryHint: { fontSize: 14, color: MUTED },
+  summaryFill: { height: "100%", backgroundColor: colors.accent, borderRadius: 6 },
+  summaryHint: { fontSize: 14, fontFamily: fonts.regular, color: colors.textMuted },
 
-  sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.green, marginTop: 24 },
-  empty: { fontSize: 14, color: MUTED },
+  sectionTitle: {
+    fontSize: 20,
+    fontFamily: fonts.bold,
+    color: colors.text,
+    marginTop: 24,
+  },
+  empty: { fontSize: 14, fontFamily: fonts.regular, color: colors.textMuted },
 
   list: { gap: 12, marginTop: 8 },
   card: {
     flexDirection: "row",
     gap: 16,
     alignItems: "center",
-    backgroundColor: colors.white,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
     padding: 12,
   },
-  cardLocked: { backgroundColor: "#EFEDE4" },
+  cardLocked: { backgroundColor: colors.surfaceAlt },
 
   badgeImage: { width: 72, height: 80 },
   badgeImageLocked: { opacity: 0.35 },
 
   info: { flex: 1, gap: 4 },
-  badgeTitle: { fontSize: 20, fontWeight: "bold", color: colors.green },
-  badgeTitleLocked: { color: MUTED },
-  badgeDescription: { fontSize: 14, color: MUTED },
+  badgeTitle: { fontSize: 20, fontFamily: fonts.bold, color: colors.text },
+  badgeTitleLocked: { color: colors.textMuted },
+  badgeDescription: { fontSize: 14, fontFamily: fonts.regular, color: colors.textMuted },
 
   pill: {
     alignSelf: "flex-start",
     marginTop: 4,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     paddingVertical: 4,
     paddingHorizontal: 10,
   },
-  pillUnlocked: { backgroundColor: colors.green },
-  pillUnlockedText: { color: colors.white, fontSize: 12, fontWeight: "bold" },
-  pillLocked: { backgroundColor: "#E4E1D4" },
-  pillLockedText: { color: MUTED, fontSize: 12, fontWeight: "bold" },
+  pillUnlocked: { backgroundColor: colors.accent },
+  pillUnlockedText: { color: colors.background, fontSize: 12, fontFamily: fonts.bold },
+  pillLocked: { backgroundColor: colors.surfaceActive },
+  pillLockedText: { color: colors.textMuted, fontSize: 12, fontFamily: fonts.bold },
 });

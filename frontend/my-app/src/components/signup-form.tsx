@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { Link, router } from "expo-router";
 import { authClient } from "@/lib/auth-client";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 
 export default function SignupForm() {
   const [name, setName] = useState("");
@@ -33,9 +33,16 @@ export default function SignupForm() {
       <Text style={styles.logo}>Capturama</Text>
       <Text style={styles.title}>Inscription</Text>
 
-      <TextInput placeholder="Pseudo" value={name} onChangeText={setName} style={styles.input} />
+      <TextInput
+        placeholder="Pseudo"
+        placeholderTextColor={colors.textMuted}
+        value={name}
+        onChangeText={setName}
+        style={styles.input}
+      />
       <TextInput
         placeholder="Email"
+        placeholderTextColor={colors.textMuted}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -43,6 +50,7 @@ export default function SignupForm() {
       />
       <TextInput
         placeholder="Mot de passe"
+        placeholderTextColor={colors.textMuted}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -50,6 +58,7 @@ export default function SignupForm() {
       />
       <TextInput
         placeholder="Confirmer le mot de passe"
+        placeholderTextColor={colors.textMuted}
         value={confirm}
         onChangeText={setConfirm}
         secureTextEntry
@@ -72,25 +81,42 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 400,
     alignSelf: "center",
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     padding: 24,
     gap: 14,
   },
-  logo: { fontSize: 18, fontWeight: "bold", color: colors.green, textAlign: "center" },
-  title: { fontSize: 32, color: colors.green, textAlign: "center", marginBottom: 8 },
+  logo: {
+    fontSize: 18,
+    fontFamily: fonts.extrabold,
+    color: colors.accent,
+    textAlign: "center",
+  },
+  title: {
+    fontSize: 32,
+    fontFamily: fonts.extrabold,
+    color: colors.text,
+    textAlign: "center",
+    marginBottom: 8,
+  },
   input: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
+    borderRadius: 14,
     padding: 12,
     color: colors.text,
+    fontFamily: fonts.regular,
   },
-  error: { color: colors.error },
-  button: { backgroundColor: colors.green, padding: 14, borderRadius: 12, alignItems: "center" },
-  buttonText: { color: colors.white, fontSize: 16 },
-  link: { color: colors.green, textAlign: "center" },
+  error: { color: colors.error, fontFamily: fonts.regular },
+  button: {
+    backgroundColor: colors.accent,
+    padding: 14,
+    borderRadius: radius.pill,
+    alignItems: "center",
+  },
+  buttonText: { color: colors.background, fontSize: 16, fontFamily: fonts.bold },
+  link: { color: colors.accent, textAlign: "center", fontFamily: fonts.semibold },
 });

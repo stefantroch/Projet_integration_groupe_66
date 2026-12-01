@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 import { getApi } from "@/lib/api";
 
 // Réponse de GET /api/animaux/:id (fiche complète d'un animal)
@@ -16,8 +16,6 @@ type AnimalFiche = {
   description: string;
   imageFiche: string;
 };
-
-const MUTED = "#566056";
 
 // Écran fiche d'un animal. Il n'est accessible que depuis un animal débloqué
 // (le bouton n'existe pas pour les animaux verrouillés, voir habitat/[nom].tsx).
@@ -43,7 +41,7 @@ export default function AnimalScreen() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.green} />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -106,21 +104,32 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   backButton: { alignSelf: "flex-start", paddingVertical: 12 },
-  back: { color: colors.green, fontSize: 16, fontWeight: "bold" },
-  title: { fontSize: 32, fontWeight: "bold", color: colors.green },
-  scientifique: { fontSize: 16, fontStyle: "italic", color: MUTED, marginBottom: 8 },
-  subtitle: { fontSize: 16, color: MUTED, marginBottom: 12 },
+  back: { color: colors.accent, fontSize: 16, fontFamily: fonts.semibold },
+  title: { fontSize: 32, fontFamily: fonts.extrabold, color: colors.text },
+  scientifique: {
+    fontSize: 16,
+    fontStyle: "italic",
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    marginBottom: 12,
+  },
 
   card: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     padding: 16,
     gap: 12,
   },
-  cardTitre: { fontSize: 16, fontWeight: "bold", color: colors.green },
+  cardTitre: { fontSize: 16, fontFamily: fonts.bold, color: colors.accent },
   ligne: { gap: 2 },
-  ligneTitre: { fontSize: 14, fontWeight: "bold", color: colors.green },
-  texte: { fontSize: 15, color: colors.text, lineHeight: 22 },
+  ligneTitre: { fontSize: 14, fontFamily: fonts.bold, color: colors.accent },
+  texte: { fontSize: 15, fontFamily: fonts.regular, color: colors.text, lineHeight: 22 },
 });
