@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import { router } from "expo-router";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 import { chargerHabitats, type Habitat } from "@/lib/habitats";
 import { BarreProgression, ImageHabitat } from "@/components/habitat-ui";
 
@@ -27,7 +27,7 @@ export default function HabitatScreen() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.green} />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -88,18 +88,23 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backButton: { alignSelf: "flex-start", paddingVertical: 12 },
-  back: { color: colors.green, fontSize: 16, fontWeight: "bold" },
-  title: { fontSize: 32, fontWeight: "bold", color: colors.green },
-  subtitle: { fontSize: 16, color: "#566056", marginBottom: 12 },
+  back: { color: colors.accent, fontSize: 16, fontFamily: fonts.semibold },
+  title: { fontSize: 32, fontFamily: fonts.extrabold, color: colors.text },
+  subtitle: {
+    fontSize: 16,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    marginBottom: 12,
+  },
 
   list: { gap: 16, marginTop: 8 },
   card: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     padding: 12,
     gap: 12,
   },
-  habitatNom: { fontSize: 18, fontWeight: "bold", color: colors.green },
+  habitatNom: { fontSize: 18, fontFamily: fonts.bold, color: colors.text },
 });

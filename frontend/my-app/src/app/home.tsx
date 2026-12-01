@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { authClient } from "@/lib/auth-client";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 import { router } from "expo-router";
 
 const sections = ["Ma collection", "Capturer", "Habitat", "Succès"];
@@ -66,16 +66,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  logo: { fontSize: 18, fontWeight: "bold", color: colors.green },
+  logo: { fontSize: 18, fontFamily: fonts.extrabold, color: colors.accent },
   profileButton: {
-    backgroundColor: colors.green,
-    borderRadius: 10,
+    backgroundColor: colors.accent,
+    borderRadius: radius.pill,
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
-  profileText: { color: colors.white, fontSize: 14, fontWeight: "600" },
-  title: { fontSize: 32, color: colors.green },
-  subtitle: { fontSize: 16, color: colors.text, marginBottom: 16 },
+  profileText: { color: colors.background, fontSize: 14, fontFamily: fonts.bold },
+  title: { fontSize: 32, fontFamily: fonts.extrabold, color: colors.text },
+  subtitle: { fontSize: 16, fontFamily: fonts.regular, color: colors.textMuted, marginBottom: 16 },
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -85,17 +85,22 @@ const styles = StyleSheet.create({
   tile: {
     width: "48%",
     aspectRatio: 1,
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     justifyContent: "flex-end",
     padding: 12,
   },
   tileButton: {
-    backgroundColor: colors.green,
-    borderRadius: 10,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: 12,
     paddingVertical: 10,
   },
-  tileText: { color: colors.white, textAlign: "center", fontSize: 16 },
+  tileText: {
+    color: colors.text,
+    textAlign: "center",
+    fontSize: 16,
+    fontFamily: fonts.semibold,
+  },
 });

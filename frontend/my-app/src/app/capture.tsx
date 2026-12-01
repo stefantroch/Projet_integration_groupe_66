@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -8,13 +8,17 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
+  Modal,
+  Animated,
+  Easing,
+  useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
 import { File as ExpoFile } from "expo-file-system";
 import { fetch } from "expo/fetch";
 import * as ImagePicker from "expo-image-picker";
 import { API_URL, authClient } from "@/lib/auth-client";
-import { colors } from "@/constants/colors";
+import { colors, fonts, radius } from "@/constants/theme";
 
 type ResultatCapture = {
   statut: "reconnu" | "incertain" | "inconnu";
@@ -24,6 +28,89 @@ type ResultatCapture = {
   dejaDebloque: boolean;
 };
 
+// Animal affiché dans la popup de félicitations
+type Celebration = { idAnimal: number; nom: string; imageFiche: string };
+
+// Va chercher la fiche de l'animal dans la base (pour récupérer son image)
+async function chargerFicheAnimal(idAnimal: number): Promise<{ imageFiche: string } | null> {
+  try {
+    const { data, error } = await authClient.$fetch<{ imageFiche: string }>(
+      `/animaux/${idAnimal}`,
+      { method: "GET", baseURL: `${API_URL}/api` },
+    );
+    return error || !data ? null : data;
+  } catch {
+    return null;
+  }
+}
+
+const COULEURS_CONFETTIS = ["#F5C451", "#7FB2FF", "#FF6F61", "#6FD08C", "#E0A3FF", "#FFFFFF"];
+
+// Pluie de confettis animée (Animated de React Native, sans librairie)
+function Confettis() {
+  const { width, height } = useWindowDimensions();
+  const [morceaux] = useState(() =>
+    Array.from({ length: 45 }, () => ({
+      x: Math.random(),
+      delai: Math.random() * 500,
+      duree: 2200 + Math.random() * 1000,
+      couleur: COULEURS_CONFETTIS[Math.floor(Math.random() * COULEURS_CONFETTIS.length)],
+      taille: 6 + Math.random() * 6,
+      tour: (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 360),
+      valeur: new Animated.Value(0),
+    })),
+  );
+
+  useEffect(() => {
+    const groupe = Animated.parallel(
+      morceaux.map((m) =>
+        Animated.timing(m.valeur, {
+          toValue: 1,
+          duration: m.duree,
+          delay: m.delai,
+          easing: Easing.linear,
+          useNativeDriver: true,
+        }),
+      ),
+    );
+    groupe.start();
+    return () => groupe.stop();
+  }, [morceaux]);
+
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {morceaux.map((m, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: "absolute",
+            left: m.x * width,
+            top: 0,
+            width: m.taille,
+            height: m.taille * 1.6,
+            backgroundColor: m.couleur,
+            borderRadius: 2,
+            transform: [
+              {
+                translateY: m.valeur.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-40, height + 40],
+                }),
+              },
+              {
+                rotate: m.valeur.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: ["0deg", `${m.tour}deg`],
+                }),
+              },
+            ],
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
 export default function CaptureScreen() {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -31,6 +118,20 @@ export default function CaptureScreen() {
   const [analyseEnCours, setAnalyseEnCours] = useState(false);
   const verrou = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [celebration, setCelebration] = useState<Celebration | null>(null);
+
+  // Popup affichée quelques secondes, puis redirection vers la fiche de l'animal
+  useEffect(() => {
+    if (!celebration) return;
+    const minuterie = setTimeout(() => {
+      setCelebration(null);
+      router.push({
+        pathname: "/collection",
+        params: { animalId: String(celebration.idAnimal) },
+      });
+    }, 3200);
+    return () => clearTimeout(minuterie);
+  }, [celebration]);
 
   const takePhoto = async () => {
     setErrorMessage("");
@@ -109,7 +210,17 @@ export default function CaptureScreen() {
             : "L’analyse a échoué. Réessaie.",
         );
       }
-      setResultat(await reponse.json());
+      const donnees: ResultatCapture = await reponse.json();
+      setResultat(donnees);
+      // Nouvel animal débloqué : popup de félicitations puis redirection vers sa fiche
+      if (donnees.statut === "reconnu" && donnees.nouveauDeblocage && donnees.animal) {
+        const fiche = await chargerFicheAnimal(donnees.animal.idAnimal);
+        setCelebration({
+          idAnimal: donnees.animal.idAnimal,
+          nom: donnees.animal.nom,
+          imageFiche: fiche?.imageFiche ?? "",
+        });
+      }
     } catch (erreur) {
       setErrorMessage(
         erreur instanceof Error
@@ -167,7 +278,7 @@ export default function CaptureScreen() {
           style={[styles.button, analyseEnCours && { opacity: 0.6 }]}
         >
           {analyseEnCours ? (
-            <ActivityIndicator color={colors.white} />
+            <ActivityIndicator color={colors.background} />
           ) : (
             <Text style={styles.buttonText}>Reconnaître l’animal</Text>
           )}
@@ -197,6 +308,27 @@ export default function CaptureScreen() {
           </Text>
         </View>
       ) : null}
+      {celebration ? (
+        <Modal visible transparent animationType="fade">
+          <View style={styles.celebrationFond}>
+            <Confettis />
+            <View style={styles.celebrationCarte}>
+              <Text style={styles.celebrationTitre}>Félicitations !</Text>
+              <Text style={styles.celebrationSousTitre}>Nouvelle capture</Text>
+              {/^https?:\/\//.test(celebration.imageFiche) ? (
+                <Image
+                  source={{ uri: celebration.imageFiche }}
+                  style={styles.celebrationImage}
+                  resizeMode="contain"
+                />
+              ) : (
+                <Text style={styles.celebrationEmoji}>🐾</Text>
+              )}
+              <Text style={styles.celebrationNom}>{celebration.nom}</Text>
+            </View>
+          </View>
+        </Modal>
+      ) : null}
     </ScrollView>
   );
 }
@@ -209,44 +341,89 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 20,
   },
-  title: { fontSize: 32, color: colors.green, textAlign: "center" },
+  title: {
+    fontSize: 32,
+    fontFamily: fonts.extrabold,
+    color: colors.text,
+    textAlign: "center",
+  },
   preview: {
     width: "100%",
     maxWidth: 400,
     aspectRatio: 4 / 3,
     alignSelf: "center",
-    borderRadius: 20,
+    borderRadius: radius.card,
   },
   placeholder: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.border,
     borderStyle: "dashed",
     alignItems: "center",
     justifyContent: "center",
   },
-  previewText: { color: colors.text },
+  previewText: { color: colors.textMuted, fontFamily: fonts.regular },
   resultat: {
-    color: colors.green,
+    color: colors.accent,
     fontSize: 18,
+    fontFamily: fonts.semibold,
     textAlign: "center",
     marginBottom: 8,
   },
-  error: { color: colors.error, textAlign: "center" },
+  error: { color: colors.error, textAlign: "center", fontFamily: fonts.regular },
   button: {
     width: "100%",
     maxWidth: 400,
     alignSelf: "center",
-    backgroundColor: colors.green,
+    backgroundColor: colors.accent,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: radius.pill,
     alignItems: "center",
   },
-  buttonText: { color: colors.white, fontSize: 16 },
+  buttonText: { color: colors.background, fontSize: 16, fontFamily: fonts.bold },
   secondaryButton: {
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.green,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.accent,
   },
-  secondaryButtonText: { color: colors.green },
+  secondaryButtonText: { color: colors.accent },
+
+  celebrationFond: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.7)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  celebrationCarte: {
+    width: "100%",
+    maxWidth: 360,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    borderRadius: radius.card,
+    padding: 24,
+    alignItems: "center",
+    gap: 12,
+  },
+  celebrationTitre: {
+    fontSize: 28,
+    fontFamily: fonts.extrabold,
+    color: colors.accent,
+    textAlign: "center",
+  },
+  celebrationSousTitre: { fontSize: 16, fontFamily: fonts.semibold, color: colors.textSoft },
+  celebrationImage: {
+    width: 200,
+    height: 200,
+    borderRadius: radius.cardImage,
+    backgroundColor: colors.surfaceActive,
+  },
+  celebrationEmoji: { fontSize: 96 },
+  celebrationNom: {
+    fontSize: 22,
+    fontFamily: fonts.bold,
+    color: colors.text,
+    textAlign: "center",
+  },
 });
