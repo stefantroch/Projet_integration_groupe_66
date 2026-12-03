@@ -14,6 +14,7 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import Constants from "expo-constants";
 import { colors, fonts, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
+import { urlImage } from "@/lib/images";
 
 const devHost = Constants.expoConfig?.hostUri?.split(":")[0] ?? "localhost";
 const API_URL =
@@ -35,7 +36,7 @@ type Animal = {
 };
 
 // Seules les URLs http(s) sont affichées ; sinon on retombe sur le placeholder.
-const hasImage = (imageFiche: string) => /^https?:\/\//.test(imageFiche);
+const hasImage = (imageFiche: string) => urlImage(imageFiche) !== null;
 
 // true  => les animaux non débloqués affichent "???"
 // false => le nom reste visible mais grisé
@@ -171,7 +172,7 @@ export default function CollectionScreen() {
               <View style={styles.imageWrapper}>
                 {hasImage(animal.imageFiche) ? (
                   <Image
-                    source={{ uri: animal.imageFiche }}
+                    source={{ uri: urlImage(animal.imageFiche) ?? "" }}
                     style={[
                       styles.image,
                       !animal.debloque && styles.imageLocked,
@@ -237,7 +238,7 @@ export default function CollectionScreen() {
                 <View style={styles.sheetImageWrapper}>
                   {hasImage(selected.imageFiche) ? (
                     <Image
-                      source={{ uri: selected.imageFiche }}
+                      source={{ uri: urlImage(selected.imageFiche) ?? "" }}
                       style={styles.image}
                       resizeMode="contain"
                     />

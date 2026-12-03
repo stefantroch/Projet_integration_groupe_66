@@ -1,9 +1,18 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet, ImageBackground } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { colors, fonts, radius } from "@/constants/theme";
+import { urlImage } from "@/lib/images";
 import { router } from "expo-router";
 
 const sections = ["Ma collection", "Capturer", "Habitat", "Succès"];
+
+// Clé de l'image de chaque case, stockée en base
+const imagesAccueil: Record<string, string> = {
+  "Ma collection": "accueil:collection",
+  Capturer: "accueil:capturer",
+  Habitat: "accueil:habitat",
+  "Succès": "accueil:succes",
+};
 
 export default function AccueilScreen() {
   const { data: session } = authClient.useSession(); //n
@@ -37,9 +46,15 @@ export default function AccueilScreen() {
                 if (section === "Habitat") router.push("/habitat");
               }}
             >
-              <View style={styles.tileButton}>
-                <Text style={styles.tileText}>{section}</Text>
-              </View>
+              <ImageBackground
+                source={{ uri: urlImage(imagesAccueil[section]) ?? "" }}
+                style={styles.tileImage}
+                imageStyle={styles.tileImageFond}
+              >
+                <View style={styles.tileButton}>
+                  <Text style={styles.tileText}>{section}</Text>
+                </View>
+              </ImageBackground>
             </Pressable>
           ))}
         </View>
@@ -89,9 +104,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.card,
+    overflow: "hidden",
+  },
+  tileImage: {
+    flex: 1,
     justifyContent: "flex-end",
     padding: 12,
   },
+  tileImageFond: { borderRadius: radius.card },
   tileButton: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: 12,
