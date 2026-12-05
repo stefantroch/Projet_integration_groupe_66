@@ -4,7 +4,7 @@ permissions:
 name : Tests CI
 on:
   push:
-    branches: [dev,main, feature/docker-prod]
+    branches: [dev,main]
   pull_request:
     branches: [dev, main]
 
@@ -122,10 +122,10 @@ jobs:
 
     # Images Docker
     # - PR (dev ou main)                   : build seulement, pour vérifier les Dockerfile
-    # - push sur main / feature/docker-prod : build + publication sur ghcr.io
+    # - push sur main                      : build + publication sur ghcr.io
     release:
       needs: [test-backend, test-frontend, test-ai-recgonition]
-      if: github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'feature/docker-prod'
+      if: github.event_name == 'pull_request' || github.ref_name == 'main'
       runs-on: ubuntu-latest
       permissions:
         contents: read

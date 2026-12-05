@@ -8,8 +8,8 @@ on:
     workflows: ["Tests CI"]
     types: [completed]
     branches: [main]
-  push:
-    branches: [feature/docker-prod]    # pour tester
+  #push:
+    #branches: [feature/docker-prod]    # pour tester
 
 permissions:
   contents: read
