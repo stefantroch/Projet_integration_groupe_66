@@ -9,7 +9,7 @@ on:
     types: [completed]
     branches: [main]
   push:
-    branches: [Workflow-Admin]    # pour tester
+    branches: [feature/docker-prod]    # pour tester
 
 permissions:
   contents: read
