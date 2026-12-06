@@ -1,0 +1,34 @@
+name: Release
+
+# À chaque push (merge) sur main : construire les 3 images et les envoyer sur ghcr.io
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write   # autorise l'envoi des images sur ghcr.io
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Connexion à ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Image backend
+        run: |
+          docker build -t ghcr.io/stefantroch/capturama-backend:${{ github.sha }} -f backend/Dockerfile.prod backend
+          docker push ghcr.io/stefantroch/capturama-backend:${{ github.sha }}
+
+      - name: Image frontend
+        run: |
+          docker build -t ghcr.io/stefantroch/capturama-frontend:${{ github.sha }} -f frontend/my-app/Dockerfile.prod frontend/my-app
+          docker push ghcr.io/stefantroch/capturama-frontend:${{ github.sha }}
+
+      - name: Image recognition
+        run: |
+          docker build -t ghcr.io/stefantroch/capturama-recognition:${{ github.sha }} ai-recognition
+          docker push ghcr.io/stefantroch/capturama-recognition:${{ github.sha }}
