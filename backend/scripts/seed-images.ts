@@ -54,6 +54,12 @@ const animaux: Record<string, string> = {
   loxodonta_africana: 'Savane',
 };
 for (const [cleModele, habitat] of Object.entries(animaux)) {
+  const existe = await db.orm.public.Animal.where({ cleModele }).first();
+  if (!existe) {
+    // Sans cette ligne, l'image n'est reliée à rien : lancer d'abord scripts/seed.ts
+    console.warn(`! animal ${cleModele} absent de la base : image non reliée (lancer scripts/seed.ts)`);
+    continue;
+  }
   await db.orm.public.Animal.where({ cleModele }).update({ imageFiche: `animal:${cleModele}`, habitat });
   console.log(`= animal ${cleModele} : habitat ${habitat}, image reliée`);
 }

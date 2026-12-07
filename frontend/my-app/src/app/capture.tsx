@@ -18,7 +18,7 @@ import { File as ExpoFile } from "expo-file-system";
 import { fetch } from "expo/fetch";
 import * as ImagePicker from "expo-image-picker";
 import { API_URL, authClient } from "@/lib/auth-client";
-import { urlImage } from "@/lib/images";
+import { photoAnimal } from "@/lib/photos";
 import { colors, fonts, radius } from "@/constants/theme";
 
 type ResultatCapture = {
@@ -316,9 +316,9 @@ export default function CaptureScreen() {
             <View style={styles.celebrationCarte}>
               <Text style={styles.celebrationTitre}>Félicitations !</Text>
               <Text style={styles.celebrationSousTitre}>Nouvelle capture</Text>
-              {urlImage(celebration.imageFiche) ? (
+              {photoAnimal(celebration.nom, celebration.imageFiche) ? (
                 <Image
-                  source={{ uri: urlImage(celebration.imageFiche) ?? "" }}
+                  source={{ uri: photoAnimal(celebration.nom, celebration.imageFiche) ?? "" }}
                   style={styles.celebrationImage}
                   resizeMode="contain"
                 />
