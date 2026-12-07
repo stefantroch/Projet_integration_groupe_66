@@ -24,7 +24,8 @@
     "postinstall": "prisma skills sync || exit 0",
     "contract:emit": "prisma contract emit",
     "db:migrate": "prisma db migrate --advance-ref db",
-    "db:seed": "node scripts/seed.ts"
+    "db:seed": "node scripts/seed.ts && node scripts/seed-images.ts",
+    "db:seed:images": "node scripts/seed-images.ts"
 
   },
   "dependencies": {
