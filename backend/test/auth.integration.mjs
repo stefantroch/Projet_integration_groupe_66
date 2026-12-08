@@ -214,7 +214,7 @@ await test('migration, shared user, password login, session and game relations',
     await db?.close().catch((error) => console.error('nettoyage db:', error.message));
     await fixture?.end().catch((error) => console.error('nettoyage fixture:', error.message));
     await admin
-      .query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`)
+      .query(`DROP DATABASE IF EXISTS "${databaseName}" `)
       .catch((error) => console.error('nettoyage base de test:', error.message));
     await admin.end().catch((error) => console.error('nettoyage admin:', error.message));
   }
