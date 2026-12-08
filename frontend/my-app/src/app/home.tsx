@@ -4,7 +4,7 @@ import { colors, fonts, radius } from "@/constants/theme";
 import { photoAccueil } from "@/lib/photos";
 import { router } from "expo-router";
 
-const sections = ["Ma collection", "Capturer", "Habitat", "Succès"];
+const sections = ["Ma collection", "Capturer", "Habitat", "Succès", "Quiz"];
 
 // Clé de l'image de chaque case, stockée en base
 const imagesAccueil: Record<string, string> = {
@@ -12,10 +12,52 @@ const imagesAccueil: Record<string, string> = {
   Capturer: "accueil:capturer",
   Habitat: "accueil:habitat",
   "Succès": "accueil:succes",
+  Quiz: "accueil:quiz",
 };
+
+const routes: Record<string, "/collection" | "/capture" | "/habitat" | "/succes" | "/quiz"> = {
+  "Ma collection": "/collection",
+  Capturer: "/capture",
+  Habitat: "/habitat",
+  "Succès": "/succes",
+  Quiz: "/quiz",
+};
+
+function Tuile({ section }: { section: string }) {
+  // Pas d'image en base pour une section => fond simple avec un emoji
+  const uri = photoAccueil(section, imagesAccueil[section]);
+
+  const etiquette = (
+    <View style={styles.tileButton}>
+      <Text style={styles.tileText}>{section}</Text>
+    </View>
+  );
+
+  return (
+    <Pressable style={styles.tile} onPress={() => router.push(routes[section])}>
+      {uri ? (
+        <ImageBackground
+          source={{ uri }}
+          style={styles.tileImage}
+          imageStyle={styles.tileImageFond}
+        >
+          {etiquette}
+        </ImageBackground>
+      ) : (
+        <View style={[styles.tileImage, styles.tileSansImage]}>
+          <Text style={styles.tileEmoji}>🧠</Text>
+          {etiquette}
+        </View>
+      )}
+    </Pressable>
+  );
+}
 
 export default function AccueilScreen() {
   const { data: session } = authClient.useSession(); //n
+
+  const sectionsGrille = sections.slice(0, 4);
+  const sectionDuBas = sections[4];
 
   return (
     <View style={styles.container}>
@@ -35,28 +77,14 @@ export default function AccueilScreen() {
         <Text style={styles.subtitle}>Que veux-tu faire aujourd’hui ?</Text>
 
         <View style={styles.grid}>
-          {sections.map((section) => (
-            <Pressable
-              key={section}
-              style={styles.tile}
-              onPress={() =>{
-                if (section === "Ma collection") router.push("/collection");
-                if (section === "Capturer") router.push("/capture");
-                if (section === "Succès") router.push("/succes");
-                if (section === "Habitat") router.push("/habitat");
-              }}
-            >
-              <ImageBackground
-                source={{ uri: photoAccueil(section, imagesAccueil[section]) ?? "" }}
-                style={styles.tileImage}
-                imageStyle={styles.tileImageFond}
-              >
-                <View style={styles.tileButton}>
-                  <Text style={styles.tileText}>{section}</Text>
-                </View>
-              </ImageBackground>
-            </Pressable>
+          {sectionsGrille.map((section) => (
+            <Tuile key={section} section={section} />
           ))}
+        </View>
+
+        {/* 5e tuile centrée sous les deux du bas */}
+        <View style={styles.rangeeCentree}>
+          <Tuile section={sectionDuBas} />
         </View>
       </View>
     </View>
@@ -97,6 +125,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     rowGap: 16,
   },
+  rangeeCentree: {
+    alignItems: "center",
+    marginTop: 8,
+  },
   tile: {
     width: "48%",
     aspectRatio: 1,
@@ -110,6 +142,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-end",
     padding: 12,
+  },
+  tileSansImage: {
+    backgroundColor: colors.surface,
+  },
+  tileEmoji: {
+    fontSize: 56,
+    textAlign: "center",
+    flex: 1,
+    textAlignVertical: "center",
   },
   tileImageFond: { borderRadius: radius.card },
   tileButton: {
