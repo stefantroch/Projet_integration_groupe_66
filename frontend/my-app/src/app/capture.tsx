@@ -237,6 +237,10 @@ export default function CaptureScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Text style={styles.back}>← Retour</Text>
+      </Pressable>
+
       <Text style={styles.title}>Capturer</Text>
 
       {photoUri ? (
@@ -342,6 +346,8 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 20,
   },
+  backButton: { alignSelf: "flex-start", paddingVertical: 12 },
+  back: { color: colors.accent, fontSize: 16, fontFamily: fonts.semibold },
   title: {
     fontSize: 32,
     fontFamily: fonts.extrabold,
