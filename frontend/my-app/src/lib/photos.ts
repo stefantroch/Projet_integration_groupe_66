@@ -21,6 +21,7 @@ export const PHOTOS = {
   accueil: {
     "Ma collection": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796634965/ensemble-animaux-sauvages_1308-29055_lmwpnj.avif",
     "Capturer": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796634245/bien-choisir-formation-photographie_ce3kuc.png",
+    "Quiz": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796740051/design-arriere-plan-symbole-faq-moderne-elegant-pour-resoudre-problemes_1017-58258_wzqmoh.avif",
     // Pas de lien fourni pour "Habitat" et "Succès" : les cases gardent la photo de la base (repli)
   } as Record<string, string>,
 
