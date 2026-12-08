@@ -6,12 +6,12 @@ import {
   ScrollView,
   Pressable,
   StyleSheet,
-  ImageSourcePropType,
   ActivityIndicator,
 } from "react-native";
 import { router } from "expo-router";
 import { colors, fonts, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
+import { PHOTOS } from "@/lib/photos";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
@@ -30,17 +30,6 @@ type Badge = {
   obtenu: boolean;
   dateObtention: string | null;
 };
-
-// Le champ `icone` d'un trophée choisit l'image ; image bronze par défaut
-const BADGE_IMAGES: Record<string, ImageSourcePropType> = {
-  bronze: require("../assets/badges/bronze.png"),
-  argent: require("../assets/badges/argent.png"),
-  or: require("../assets/badges/or.png"),
-  ultime: require("../assets/badges/ultime.png"),
-};
-
-const badgeImage = (icone: string) =>
-  BADGE_IMAGES[icone.replace(/\.png$/, "").toLowerCase()] ?? BADGE_IMAGES.bronze;
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("fr-BE", { day: "numeric", month: "long", year: "numeric" });
@@ -153,7 +142,7 @@ export default function SuccesScreen() {
               accessibilityLabel={`${badge.nom}, ${badge.obtenu ? "obtenu" : "non obtenu"}`}
             >
               <Image
-                source={badgeImage(badge.icone)}
+                source={{ uri: PHOTOS.badges }}
                 style={[styles.badgeImage, !badge.obtenu && styles.badgeImageLocked]}
                 resizeMode="contain"
               />
