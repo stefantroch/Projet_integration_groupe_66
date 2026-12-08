@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { db } from '../prisma/db.js';
+import { TROPHEE_PREMIERE_CAPTURE } from '../badges/trophees.js';
 
 export type ResultatAnalyse = {
   predictions: { species: string; score: number }[];
@@ -80,6 +81,18 @@ export class PhotosService {
           [{ idUtilisateur, idAnimal: animal.idAnimal }],
           { onConflict: 'skip', conflictOn: ['idUtilisateur', 'idAnimal'] },
         );
+        if (ajoutes === 1) {
+          // Première capture : on accorde le trophée (une seule fois, grâce à onConflict)
+          const trophee = await tx.orm.public.Trophee.where({
+            nom: TROPHEE_PREMIERE_CAPTURE,
+          }).first();
+          if (trophee) {
+            await tx.orm.public.TropheeUtilisateur.createAndCount(
+              [{ idUtilisateur, idTrophee: trophee.idTrophee }],
+              { onConflict: 'skip', conflictOn: ['idUtilisateur', 'idTrophee'] },
+            );
+          }
+        }
         const capture = await tx.orm.public.Capture.create({
           idUtilisateur,
           idAnimal: animal.idAnimal,

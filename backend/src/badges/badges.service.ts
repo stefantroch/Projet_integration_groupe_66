@@ -1,8 +1,19 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { db } from '../prisma/db.js';
+import { garantirTrophees } from './trophees.js';
 
 @Injectable()
-export class BadgesService {
+export class BadgesService implements OnModuleInit {
+  private readonly logger = new Logger(BadgesService.name);
+
+  // Au démarrage du serveur : crée les 4 badges du MVP s'ils ne sont pas encore en base
+  async onModuleInit() {
+    try {
+      await garantirTrophees();
+    } catch (erreur) {
+      this.logger.error('Impossible de créer les trophées au démarrage', erreur as Error);
+    }
+  }
 
   // Tous les trophées, avec obtenu: true/false pour le joueur connecté
   async findAll(idUtilisateur: number) {
