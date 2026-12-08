@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { View, Text, Pressable, StyleSheet, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
 import { Redirect, router } from "expo-router";
 import { authClient } from "@/lib/auth-client";
 import { getApi } from "@/lib/api";
@@ -44,7 +52,7 @@ export default function ProfilScreen() {
   });
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scroll}>
       <View style={styles.content}>
         <Pressable onPress={() => router.back()} accessibilityRole="button">
           <Text style={styles.back}>‹ Retour</Text>
@@ -61,6 +69,9 @@ export default function ProfilScreen() {
           <InfoRow label="Email" value={user.email} />
           <InfoRow label="Membre depuis" value={membreDepuis} />
         </View>
+
+        <SectionPseudo pseudoActuel={user.name} />
+        <SectionMotDePasse />
 
         {estAdmin && (
           <Pressable
@@ -80,6 +91,140 @@ export default function ProfilScreen() {
           <Text style={styles.signOutText}>Déconnexion</Text>
         </Pressable>
       </View>
+    </ScrollView>
+  );
+}
+
+// Changement de pseudo (le pseudo est stocké dans le champ `name` de Better Auth)
+function SectionPseudo({ pseudoActuel }: { pseudoActuel: string }) {
+  const [nouveau, setNouveau] = useState("");
+  const [enCours, setEnCours] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
+
+  const enregistrer = async () => {
+    setMessage(null);
+    const valeur = nouveau.trim();
+    if (!valeur) {
+      setMessage({ ok: false, texte: "Entre un pseudo" });
+      return;
+    }
+    if (valeur === pseudoActuel) {
+      setMessage({ ok: false, texte: "C'est déjà ton pseudo" });
+      return;
+    }
+    setEnCours(true);
+    const { error } = await authClient.updateUser({ name: valeur });
+    setEnCours(false);
+    if (error) {
+      setMessage({ ok: false, texte: error.message ?? "Modification impossible" });
+      return;
+    }
+    setNouveau("");
+    setMessage({ ok: true, texte: "Pseudo modifié" });
+  };
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.sectionTitle}>Changer de pseudo</Text>
+      <TextInput
+        placeholder="Nouveau pseudo"
+        placeholderTextColor={colors.textMuted}
+        value={nouveau}
+        onChangeText={setNouveau}
+        autoCapitalize="none"
+        style={styles.input}
+      />
+      {message && (
+        <Text style={message.ok ? styles.ok : styles.error}>{message.texte}</Text>
+      )}
+      <Pressable
+        style={[styles.button, enCours && styles.buttonDesactive]}
+        onPress={enregistrer}
+        disabled={enCours}
+        accessibilityRole="button"
+      >
+        <Text style={styles.buttonText}>{enCours ? "Enregistrement…" : "Enregistrer le pseudo"}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+// Changement de mot de passe : Better Auth vérifie l'ancien mot de passe côté serveur
+function SectionMotDePasse() {
+  const [actuel, setActuel] = useState("");
+  const [nouveau, setNouveau] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [enCours, setEnCours] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
+
+  const enregistrer = async () => {
+    setMessage(null);
+    if (!actuel) {
+      setMessage({ ok: false, texte: "Entre ton mot de passe actuel" });
+      return;
+    }
+    if (nouveau.length < 8) {
+      setMessage({ ok: false, texte: "Le nouveau mot de passe doit contenir au moins 8 caractères" });
+      return;
+    }
+    if (nouveau !== confirmation) {
+      setMessage({ ok: false, texte: "Les mots de passe ne correspondent pas" });
+      return;
+    }
+    setEnCours(true);
+    const { error } = await authClient.changePassword({
+      currentPassword: actuel,
+      newPassword: nouveau,
+    });
+    setEnCours(false);
+    if (error) {
+      setMessage({ ok: false, texte: error.message ?? "Modification impossible" });
+      return;
+    }
+    setActuel("");
+    setNouveau("");
+    setConfirmation("");
+    setMessage({ ok: true, texte: "Mot de passe modifié" });
+  };
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.sectionTitle}>Changer de mot de passe</Text>
+      <TextInput
+        placeholder="Mot de passe actuel"
+        placeholderTextColor={colors.textMuted}
+        value={actuel}
+        onChangeText={setActuel}
+        secureTextEntry
+        style={styles.input}
+      />
+      <TextInput
+        placeholder="Nouveau mot de passe"
+        placeholderTextColor={colors.textMuted}
+        value={nouveau}
+        onChangeText={setNouveau}
+        secureTextEntry
+        style={styles.input}
+      />
+      <TextInput
+        placeholder="Confirmer le nouveau mot de passe"
+        placeholderTextColor={colors.textMuted}
+        value={confirmation}
+        onChangeText={setConfirmation}
+        secureTextEntry
+        style={styles.input}
+      />
+      {message && (
+        <Text style={message.ok ? styles.ok : styles.error}>{message.texte}</Text>
+      )}
+      <Pressable
+        style={[styles.button, enCours && styles.buttonDesactive]}
+        onPress={enregistrer}
+        disabled={enCours}
+        accessibilityRole="button"
+      >
+        <Text style={styles.buttonText}>{enCours ? "Enregistrement…" : "Enregistrer le mot de passe"}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -97,10 +242,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  scroll: {
     padding: 24,
     paddingTop: 60,
+    paddingBottom: 48,
   },
-  center: { justifyContent: "center", alignItems: "center" },
+  center: { justifyContent: "center", alignItems: "center", padding: 24 },
   content: {
     width: "100%",
     maxWidth: 600,
@@ -117,6 +265,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 12,
   },
+  sectionTitle: { fontSize: 18, fontFamily: fonts.bold, color: colors.text },
   avatar: {
     width: 72,
     height: 72,
@@ -140,6 +289,25 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: 13, color: colors.accent, fontFamily: fonts.semibold },
   value: { fontSize: 16, color: colors.text, fontFamily: fonts.regular },
+  input: {
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 12,
+    color: colors.text,
+    fontFamily: fonts.regular,
+  },
+  button: {
+    backgroundColor: colors.accent,
+    padding: 14,
+    borderRadius: radius.pill,
+    alignItems: "center",
+  },
+  buttonDesactive: { opacity: 0.6 },
+  buttonText: { color: colors.background, fontSize: 16, fontFamily: fonts.bold },
+  error: { color: colors.error, fontFamily: fonts.regular },
+  ok: { color: colors.accent, fontFamily: fonts.semibold },
   signOutButton: {
     alignSelf: "center",
     borderWidth: 1,
