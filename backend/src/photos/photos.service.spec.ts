@@ -58,6 +58,8 @@ describe('PhotosService', () => {
           public: {
             AnimalDebloque: { createAndCount: debloquer },
             Capture: { create: creerCapture },
+            Trophee: { where: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue({ idTrophee: 1 }) }) },
+            TropheeUtilisateur: { createAndCount: vi.fn().mockResolvedValue(1) },
           },
         },
       }),
