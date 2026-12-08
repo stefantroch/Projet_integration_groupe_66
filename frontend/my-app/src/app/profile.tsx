@@ -1,10 +1,21 @@
+import { useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import { Redirect, router } from "expo-router";
 import { authClient } from "@/lib/auth-client";
+import { getApi } from "@/lib/api";
 import { colors, fonts, radius } from "@/constants/theme";
 
 export default function ProfilScreen() {
   const { data: session, isPending } = authClient.useSession();
+  // Le serveur répond 403 à un non-admin : on n'affiche le bouton admin que si l'appel réussit
+  const [estAdmin, setEstAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    getApi("/admin/utilisateurs")
+      .then(() => setEstAdmin(true))
+      .catch(() => setEstAdmin(false));
+  }, [session]);
 
   if (isPending) {
     return (
@@ -50,6 +61,16 @@ export default function ProfilScreen() {
           <InfoRow label="Email" value={user.email} />
           <InfoRow label="Membre depuis" value={membreDepuis} />
         </View>
+
+        {estAdmin && (
+          <Pressable
+            style={styles.signOutButton}
+            onPress={() => router.push("/admin")}
+            accessibilityRole="button"
+          >
+            <Text style={styles.signOutText}>Administration</Text>
+          </Pressable>
+        )}
 
         <Pressable
           style={styles.signOutButton}
