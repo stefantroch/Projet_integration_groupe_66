@@ -102,6 +102,8 @@ await test('migration, shared user, password login, session and game relations',
     );
     await fixture.query('DELETE FROM "user"');
     migrate('20261014T1953_better_auth_utilisateur');
+    // Apply every later migration so the schema matches the current contract.
+    migrate(contractJson.storage.storageHash);
 
     const testAuth = betterAuth({
       ...authOptions,
@@ -181,7 +183,7 @@ await test('migration, shared user, password login, session and game relations',
 
     const animal = (
       await fixture.query(
-        `INSERT INTO "Animal" ("idZoo", "nom", "famille", "habitat", "alimentation", "description", "imageFiche") VALUES (1, 'Lion', 'Felidae', 'Savane', 'Carnivore', 'Test', 'lion.png') RETURNING "idAnimal"`,
+        `INSERT INTO "Animal" ("numero", "cleModele", "nom", "nomScientifique", "famille", "habitat", "alimentation", "description", "imageFiche") VALUES (1, 'panthera_leo', 'Lion', 'Panthera leo', 'Felidae', 'Savane', 'Carnivore', 'Test', 'lion.png') RETURNING "idAnimal"`,
       )
     ).rows[0];
     const trophy = (
@@ -208,9 +210,12 @@ await test('migration, shared user, password login, session and game relations',
     await testAuth.api.signOut({ headers });
     assert.equal(await testAuth.api.getSession({ headers }), null);
   } finally {
-    await db?.close();
-    await fixture?.end();
-    await admin.query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);
-    await admin.end();
+    // Le nettoyage ne doit pas masquer l'erreur d'origine du test.
+    await db?.close().catch((error) => console.error('nettoyage db:', error.message));
+    await fixture?.end().catch((error) => console.error('nettoyage fixture:', error.message));
+    await admin
+      .query(`DROP DATABASE IF EXISTS "${databaseName}" `)
+      .catch((error) => console.error('nettoyage base de test:', error.message));
+    await admin.end().catch((error) => console.error('nettoyage admin:', error.message));
   }
 });

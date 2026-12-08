@@ -1,65 +1,38 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
+// Design tokens de l'application (thème sombre unique).
+// Modifier les couleurs ici change tout l'écran d'un coup.
 
-import '@/global.css';
+export const colors = {
+  background: "#17171C",
+  surface: "#22222A",
+  surfaceAlt: "#24242C",
+  surfaceActive: "#34343F",
+  border: "#3A3A46",
+  text: "#F4F4F6",
+  textMuted: "#A0A0AE",
+  textSoft: "#C8C8D2",
+  iconInactive: "#8A8A98",
+  accent: "#F5C451",
+  error: "#FF6F61",
+};
 
-import { Platform } from 'react-native';
+export const radius = {
+  card: 20,
+  cardImage: 12,
+  pill: 999,
+  tabBar: 24,
+  tabActive: 16,
+};
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-} as const;
+export const spacing = {
+  screen: 20,
+  grid: 14,
+  cardGap: 8,
+};
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+// Noms des polices Sora chargées dans src/app/_layout.tsx
+export const fonts = {
+  regular: "Sora_400Regular",
+  semibold: "Sora_600SemiBold",
+  bold: "Sora_700Bold",
+  extrabold: "Sora_800ExtraBold",
+};

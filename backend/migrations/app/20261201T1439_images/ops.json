@@ -1,0 +1,83 @@
+[
+  {
+    "id": "table.Image",
+    "label": "Create table \"Image\"",
+    "summary": "Creates table \"Image\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Image"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Image\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Image\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Image\"",
+        "sql": "CREATE TABLE \"public\".\"Image\" (\n  \"cle\" text NOT NULL,\n  \"contenu\" bytea NOT NULL,\n  \"idImage\" SERIAL NOT NULL,\n  \"typeMime\" text NOT NULL,\n  PRIMARY KEY (\"idImage\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Image\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Image\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Image.Image_cle_key",
+    "label": "Add unique constraint on \"Image\" (cle)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Image_cle_key",
+        "table": "Image"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Image_cle_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Image_cle_key",
+          "public",
+          "\"public\".\"Image\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Image_cle_key\"",
+        "sql": "ALTER TABLE \"public\".\"Image\" ADD CONSTRAINT \"Image_cle_key\" UNIQUE (\"cle\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Image_cle_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Image_cle_key",
+          "public",
+          "\"public\".\"Image\""
+        ]
+      }
+    ]
+  }
+]

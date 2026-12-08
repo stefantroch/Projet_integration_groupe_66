@@ -12,6 +12,14 @@
       "model": "AnimalDebloque",
       "namespace": "public"
     },
+    "Capture": {
+      "model": "Capture",
+      "namespace": "public"
+    },
+    "Image": {
+      "model": "Image",
+      "namespace": "public"
+    },
     "Trophee": {
       "model": "Trophee",
       "namespace": "public"
@@ -208,6 +216,13 @@
                   "kind": "scalar"
                 }
               },
+              "cleModele": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": false,
                 "type": {
@@ -236,13 +251,6 @@
                   "kind": "scalar"
                 }
               },
-              "idZoo": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "imageFiche": {
                 "nullable": false,
                 "type": {
@@ -256,9 +264,38 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "nomScientifique": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "numero": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "captures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "idAnimal"
+                  ],
+                  "targetFields": [
+                    "idAnimal"
+                  ]
+                },
+                "to": {
+                  "model": "Capture",
+                  "namespace": "public"
+                }
+              },
               "debloquePar": {
                 "cardinality": "1:N",
                 "on": {
@@ -280,6 +317,9 @@
                 "alimentation": {
                   "column": "alimentation"
                 },
+                "cleModele": {
+                  "column": "cleModele"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -292,14 +332,17 @@
                 "idAnimal": {
                   "column": "idAnimal"
                 },
-                "idZoo": {
-                  "column": "idZoo"
-                },
                 "imageFiche": {
                   "column": "imageFiche"
                 },
                 "nom": {
                   "column": "nom"
+                },
+                "nomScientifique": {
+                  "column": "nomScientifique"
+                },
+                "numero": {
+                  "column": "numero"
                 }
               },
               "namespaceId": "public",
@@ -378,6 +421,161 @@
               },
               "namespaceId": "public",
               "table": "AnimalDebloque"
+            }
+          },
+          "Capture": {
+            "fields": {
+              "cheminPhoto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dateCapture": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "idAnimal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "idCapture": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "idUtilisateur": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "score": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "animal": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "idAnimal"
+                  ],
+                  "targetFields": [
+                    "idAnimal"
+                  ]
+                },
+                "to": {
+                  "model": "Animal",
+                  "namespace": "public"
+                }
+              },
+              "utilisateur": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "idUtilisateur"
+                  ],
+                  "targetFields": [
+                    "idUtilisateur"
+                  ]
+                },
+                "to": {
+                  "model": "Utilisateur",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cheminPhoto": {
+                  "column": "cheminPhoto"
+                },
+                "dateCapture": {
+                  "column": "dateCapture"
+                },
+                "idAnimal": {
+                  "column": "idAnimal"
+                },
+                "idCapture": {
+                  "column": "idCapture"
+                },
+                "idUtilisateur": {
+                  "column": "idUtilisateur"
+                },
+                "score": {
+                  "column": "score"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Capture"
+            }
+          },
+          "Image": {
+            "fields": {
+              "cle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contenu": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "idImage": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "typeMime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "cle": {
+                  "column": "cle"
+                },
+                "contenu": {
+                  "column": "contenu"
+                },
+                "idImage": {
+                  "column": "idImage"
+                },
+                "typeMime": {
+                  "column": "typeMime"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Image"
             }
           },
           "Session": {
@@ -707,6 +905,21 @@
                   "namespace": "public"
                 }
               },
+              "captures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "idUtilisateur"
+                  ],
+                  "targetFields": [
+                    "idUtilisateur"
+                  ]
+                },
+                "to": {
+                  "model": "Capture",
+                  "namespace": "public"
+                }
+              },
               "comptes": {
                 "cardinality": "1:N",
                 "on": {
@@ -868,6 +1081,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "cleModele": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -892,11 +1110,6 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
-                "idZoo": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
                 "imageFiche": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -905,6 +1118,16 @@
                 "nom": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": false
+                },
+                "nomScientifique": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "numero": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
@@ -915,7 +1138,18 @@
                   "idAnimal"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "numero"
+                  ]
+                },
+                {
+                  "columns": [
+                    "cleModele"
+                  ]
+                }
+              ]
             },
             "AnimalDebloque": {
               "columns": {
@@ -998,6 +1232,158 @@
                 ]
               },
               "uniques": []
+            },
+            "Capture": {
+              "columns": {
+                "cheminPhoto": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "dateCapture": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "idAnimal": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "idCapture": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "idUtilisateur": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "score": {
+                  "codecId": "pg/float8@1",
+                  "nativeType": "float8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "idUtilisateur"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Capture"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Utilisateur"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "idAnimal"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Capture"
+                  },
+                  "target": {
+                    "columns": [
+                      "idAnimal"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Animal"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "idAnimal"
+                  ],
+                  "name": "Capture_idAnimal_idx_7cf4df29",
+                  "prefix": "Capture_idAnimal_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "idUtilisateur",
+                    "idAnimal"
+                  ],
+                  "name": "Capture_idUtilisateur_idAnimal_idx_aed493f1",
+                  "prefix": "Capture_idUtilisateur_idAnimal_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "idUtilisateur"
+                  ],
+                  "name": "Capture_idUtilisateur_idx_384e96e2",
+                  "prefix": "Capture_idUtilisateur_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "idCapture"
+                ]
+              },
+              "uniques": []
+            },
+            "Image": {
+              "columns": {
+                "cle": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "contenu": {
+                  "codecId": "pg/bytea@1",
+                  "nativeType": "bytea",
+                  "nullable": false
+                },
+                "idImage": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "typeMime": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "idImage"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "cle"
+                  ]
+                }
+              ]
             },
             "Trophee": {
               "columns": {
@@ -1478,7 +1864,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dcf143cda7452e7774d557f2e3bac38590b347a54bd52e00de71a58410933757"
+    "storageHash": "c4bf8247154e55d567caac3b52754f6230b4e0bd70757660e2e9e90dffa56ed1"
   },
   "capabilities": {
     "postgres": {
