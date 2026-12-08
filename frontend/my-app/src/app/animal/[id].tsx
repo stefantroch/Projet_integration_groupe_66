@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from
 import { router, useLocalSearchParams } from "expo-router";
 import { colors, fonts, radius } from "@/constants/theme";
 import { getApi } from "@/lib/api";
+import { habitatDe } from "@/lib/habitats";
 
 // Réponse de GET /api/animaux/:id (fiche complète d'un animal)
 type AnimalFiche = {
@@ -70,7 +71,7 @@ export default function AnimalScreen() {
 
       <View style={styles.card}>
         <Ligne titre="Famille" valeur={animal.famille} />
-        <Ligne titre="Habitat" valeur={animal.habitat} />
+        <Ligne titre="Habitat" valeur={habitatDe(animal.nom)} />
         <Ligne titre="Alimentation" valeur={animal.alimentation} />
       </View>
 

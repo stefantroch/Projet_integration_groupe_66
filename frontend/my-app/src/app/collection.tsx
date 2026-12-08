@@ -14,7 +14,8 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import Constants from "expo-constants";
 import { colors, fonts, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
-import { urlImage } from "@/lib/images";
+import { photoAnimal } from "@/lib/photos";
+import { habitatDe } from "@/lib/habitats";
 
 const devHost = Constants.expoConfig?.hostUri?.split(":")[0] ?? "localhost";
 const API_URL =
@@ -35,8 +36,8 @@ type Animal = {
   debloque: boolean;
 };
 
-// Seules les URLs http(s) sont affichées ; sinon on retombe sur le placeholder.
-const hasImage = (imageFiche: string) => urlImage(imageFiche) !== null;
+// Photo de l'animal (lien Cloudinary par nom, sinon image de la base) ; null => placeholder.
+const imageAnimal = (animal: { nom: string; imageFiche: string }) => photoAnimal(animal.nom, animal.imageFiche);
 
 // true  => les animaux non débloqués affichent "???"
 // false => le nom reste visible mais grisé
@@ -170,9 +171,9 @@ export default function CollectionScreen() {
               accessibilityLabel={`${animal.nom}, ${animal.debloque ? "débloqué" : "non débloqué"}`}
             >
               <View style={styles.imageWrapper}>
-                {hasImage(animal.imageFiche) ? (
+                {imageAnimal(animal) ? (
                   <Image
-                    source={{ uri: urlImage(animal.imageFiche) ?? "" }}
+                    source={{ uri: imageAnimal(animal) ?? "" }}
                     style={[
                       styles.image,
                       !animal.debloque && styles.imageLocked,
@@ -236,9 +237,9 @@ export default function CollectionScreen() {
                 nestedScrollEnabled
               >
                 <View style={styles.sheetImageWrapper}>
-                  {hasImage(selected.imageFiche) ? (
+                  {imageAnimal(selected) ? (
                     <Image
-                      source={{ uri: urlImage(selected.imageFiche) ?? "" }}
+                      source={{ uri: imageAnimal(selected) ?? "" }}
                       style={styles.image}
                       resizeMode="contain"
                     />
@@ -251,7 +252,7 @@ export default function CollectionScreen() {
 
                 {[
                   { label: "Famille", value: selected.famille },
-                  { label: "Habitat", value: selected.habitat },
+                  { label: "Habitat", value: habitatDe(selected.nom) },
                   { label: "Alimentation", value: selected.alimentation },
                 ].map((fact) => (
                   <View key={fact.label} style={styles.factRow}>

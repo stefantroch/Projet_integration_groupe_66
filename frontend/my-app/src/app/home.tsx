@@ -1,7 +1,7 @@
 import { View, Text, Pressable, StyleSheet, ImageBackground } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { colors, fonts, radius } from "@/constants/theme";
-import { urlImage } from "@/lib/images";
+import { photoAccueil } from "@/lib/photos";
 import { router } from "expo-router";
 
 const sections = ["Ma collection", "Capturer", "Habitat", "Succès"];
@@ -47,7 +47,7 @@ export default function AccueilScreen() {
               }}
             >
               <ImageBackground
-                source={{ uri: urlImage(imagesAccueil[section]) ?? "" }}
+                source={{ uri: photoAccueil(section, imagesAccueil[section]) ?? "" }}
                 style={styles.tileImage}
                 imageStyle={styles.tileImageFond}
               >
