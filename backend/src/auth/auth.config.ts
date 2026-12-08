@@ -66,6 +66,29 @@ export const authOptions = {
           }
         },
       },
+      // Même contrôle à la modification du pseudo (le hook ci-dessus ne vaut qu'à l'inscription)
+      update: {
+        before: async (user, context) => {
+          if (!context || !user.name) return;
+
+          const existingUser = await context.context.adapter.findOne({
+            model: 'user',
+            where: [
+              {
+                field: 'name',
+                value: user.name,
+              },
+            ],
+          });
+
+          if (existingUser) {
+            throw new APIError('UNPROCESSABLE_ENTITY', {
+              code: 'PSEUDO_ALREADY_USED',
+              message: 'Ce pseudo est déjà utilisé',
+            });
+          }
+        },
+      },
     },
   },
 } satisfies BetterAuthOptions;
