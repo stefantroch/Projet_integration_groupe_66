@@ -116,7 +116,12 @@ export default function CollectionScreen() {
         <Text style={styles.subtitle}>
           Impossible de charger ta collection ({error}).
         </Text>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
           <Text style={styles.back}>← Retour</Text>
         </Pressable>
       </View>
@@ -125,7 +130,12 @@ export default function CollectionScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
         <Text style={styles.back}>← Retour</Text>
       </Pressable>
 
@@ -229,7 +239,7 @@ export default function CollectionScreen() {
       >
         <Pressable style={styles.overlay} onPress={() => setSelected(null)}>
           {selected && (
-            <Pressable style={styles.sheet} onPress={() => {}}>
+            <Pressable style={styles.sheet} onPress={() => {}} accessibilityViewIsModal>
               <ScrollView
                 style={styles.sheetScroll}
                 contentContainerStyle={styles.sheetContent}
@@ -242,6 +252,9 @@ export default function CollectionScreen() {
                       source={{ uri: imageAnimal(selected) ?? "" }}
                       style={styles.image}
                       resizeMode="contain"
+                      accessible
+                      accessibilityRole="image"
+                      accessibilityLabel={`Photo : ${selected.nom}`}
                     />
                   ) : (
                     <Text style={styles.sheetPlaceholder}>🐾</Text>
@@ -265,7 +278,11 @@ export default function CollectionScreen() {
                 <Text style={styles.sheetDescription}>{selected.description}</Text>
               </ScrollView>
 
-              <Pressable style={styles.closeButton} onPress={() => setSelected(null)}>
+              <Pressable
+                style={styles.closeButton}
+                onPress={() => setSelected(null)}
+                accessibilityRole="button"
+              >
                 <Text style={styles.closeText}>Fermer</Text>
               </Pressable>
             </Pressable>

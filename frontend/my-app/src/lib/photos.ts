@@ -30,17 +30,24 @@ export const PHOTOS = {
   badges: "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796634217/premier-endroit-illustration-de-m%C3%A9daille-d-36459628_zgu3vy.webp",
 };
 
+// Green-IT : Cloudinary renvoie une image réduite à 800 px, dans le format le plus léger
+// accepté par l'appareil (AVIF, WebP…) et une qualité ajustée automatiquement.
+// Exemple mesuré : la girafe passe de 9,4 Mo à 251 ko.
+export function optimiser(url: string | undefined, largeur = 800): string | undefined {
+  return url?.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${largeur}/`);
+}
+
 // Photo d'un animal : d'abord le lien Cloudinary (par nom), sinon l'image de la base
 export function photoAnimal(nom: string, imageFicheBase?: string | null): string | null {
-  return PHOTOS.animaux[nom] ?? urlImage(imageFicheBase);
+  return optimiser(PHOTOS.animaux[nom]) ?? urlImage(imageFicheBase);
 }
 
 // Photo d'un habitat : d'abord le lien Cloudinary (par nom), sinon l'image de la base
 export function photoHabitat(nom: string): string | null {
-  return PHOTOS.habitats[nom] ?? urlImage(`habitat:${nom}`);
+  return optimiser(PHOTOS.habitats[nom]) ?? urlImage(`habitat:${nom}`);
 }
 
 // Photo d'une case de l'accueil : d'abord le lien Cloudinary, sinon l'image de la base
 export function photoAccueil(section: string, cleBase: string): string | null {
-  return PHOTOS.accueil[section] ?? urlImage(cleBase);
+  return optimiser(PHOTOS.accueil[section], 600) ?? urlImage(cleBase);
 }

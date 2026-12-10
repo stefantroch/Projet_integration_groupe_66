@@ -53,7 +53,12 @@ export default function AnimalScreen() {
         <Text style={styles.subtitle}>
           {error ? `Impossible de charger cet animal (${error}).` : "Animal introuvable."}
         </Text>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
           <Text style={styles.back}>← Retour</Text>
         </Pressable>
       </View>
@@ -62,7 +67,12 @@ export default function AnimalScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
         <Text style={styles.back}>← Retour</Text>
       </Pressable>
 
