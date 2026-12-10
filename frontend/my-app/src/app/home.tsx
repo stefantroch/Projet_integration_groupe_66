@@ -34,7 +34,12 @@ function Tuile({ section }: { section: string }) {
   );
 
   return (
-    <Pressable style={styles.tile} onPress={() => router.push(routes[section])}>
+    <Pressable
+      style={styles.tile}
+      onPress={() => router.push(routes[section])}
+      accessibilityRole="button"
+      accessibilityLabel={section}
+    >
       {uri ? (
         <ImageBackground
           source={{ uri }}

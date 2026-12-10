@@ -36,7 +36,12 @@ export default function HabitatScreen() {
     return (
       <View style={[styles.container, { justifyContent: "center", padding: 24 }]}>
         <Text style={styles.subtitle}>Impossible de charger les habitats ({error}).</Text>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
           <Text style={styles.back}>← Retour</Text>
         </Pressable>
       </View>
@@ -45,7 +50,12 @@ export default function HabitatScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
         <Text style={styles.back}>← Retour</Text>
       </Pressable>
 

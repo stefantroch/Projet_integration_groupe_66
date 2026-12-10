@@ -6,3 +6,6 @@ coverage
 .env
 .DS_Store
 npm-debug.log*
+
+# Green-IT : photos non utilisées par l'app, inutile de les envoyer au build Docker (30 Mo)
+image/
