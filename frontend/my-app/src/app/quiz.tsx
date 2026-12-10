@@ -390,7 +390,7 @@ export default function QuizScreen() {
                 ]}
               >
                 <Text style={[styles.buttonText, styles.secondaryButtonText]}>
-                  🔊 Écouter l'explication
+                  🔊 Écouter l’explication
                 </Text>
               </Pressable>
 
