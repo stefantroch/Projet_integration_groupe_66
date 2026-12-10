@@ -6,6 +6,7 @@ import {
   Sora_700Bold,
   Sora_800ExtraBold,
 } from "@expo-google-fonts/sora";
+import { AccessibiliteProvider } from "@/lib/accessibilite";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -18,5 +19,9 @@ export default function RootLayout() {
   // Tant que les polices ne sont pas chargées, on n'affiche rien
   if (!fontsLoaded) return null;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AccessibiliteProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </AccessibiliteProvider>
+  );
 }

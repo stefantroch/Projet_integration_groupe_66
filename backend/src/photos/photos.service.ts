@@ -13,6 +13,9 @@ import { resolve, join } from 'node:path';
 import { db } from '../prisma/db.js';
 import { TROPHEE_PREMIERE_CAPTURE } from '../badges/trophees.js';
 
+// Sobriété : on ne garde que 5 photos par animal et par utilisateur
+export const PHOTOS_MAX_PAR_ANIMAL = 5;
+
 export type ResultatAnalyse = {
   predictions: { species: string; score: number }[];
 };
@@ -68,6 +71,23 @@ export class PhotosService {
       };
     }
 
+    // Limite atteinte : l'animal est forcément déjà débloqué, la photo n'est pas gardée.
+    const capturesExistantes = await db.orm.public.Capture.where({
+      idUtilisateur,
+      idAnimal: animal.idAnimal,
+    }).all();
+    if (capturesExistantes.length >= PHOTOS_MAX_PAR_ANIMAL) {
+      return {
+        statut: 'reconnu' as const,
+        prediction,
+        animal,
+        dejaDebloque: true,
+        nouveauDeblocage: false,
+        limiteAtteinte: true,
+        capture: null,
+      };
+    }
+
     // Nom généré côté serveur : le nom envoyé par le client n'est jamais un chemin.
     const dossier = resolve(process.env.PHOTO_UPLOAD_DIR ?? 'uploads/photos');
     const nomPhoto = `${randomUUID()}${extension}`;
@@ -107,6 +127,7 @@ export class PhotosService {
         animal,
         dejaDebloque: !enregistrement.nouveauDeblocage,
         nouveauDeblocage: enregistrement.nouveauDeblocage,
+        limiteAtteinte: false,
         capture: {
           idCapture: enregistrement.capture.idCapture,
           dateCapture: enregistrement.capture.dateCapture,

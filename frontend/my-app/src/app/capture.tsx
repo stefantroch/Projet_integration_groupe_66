@@ -17,9 +17,11 @@ import { router } from "expo-router";
 import { File as ExpoFile } from "expo-file-system";
 import { fetch } from "expo/fetch";
 import * as ImagePicker from "expo-image-picker";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { API_URL, authClient } from "@/lib/auth-client";
 import { photoAnimal } from "@/lib/photos";
 import { colors, fonts, radius } from "@/constants/theme";
+import { useAccessibilite } from "@/lib/accessibilite";
 
 type ResultatCapture = {
   statut: "reconnu" | "incertain" | "inconnu";
@@ -27,7 +29,26 @@ type ResultatCapture = {
   animal: { idAnimal: number; nom: string } | null;
   nouveauDeblocage: boolean;
   dejaDebloque: boolean;
+  limiteAtteinte?: boolean;
 };
+
+// Green-IT : le modèle n'analyse qu'une image de 224 px. On envoie donc au plus 1024 px
+// de côté au lieu de la pleine résolution (plusieurs Mo) : moins de données envoyées et stockées.
+const COTE_MAX = 1024;
+
+async function reduirePhoto(photo: ImagePicker.ImagePickerAsset): Promise<string | null> {
+  if (!photo.width || !photo.height || Math.max(photo.width, photo.height) <= COTE_MAX) return null;
+  try {
+    const contexte = ImageManipulator.manipulate(photo.uri);
+    contexte.resize(photo.width >= photo.height ? { width: COTE_MAX } : { height: COTE_MAX });
+    const image = await contexte.renderAsync();
+    const resultat = await image.saveAsync({ compress: 0.7, format: SaveFormat.JPEG });
+    return resultat.uri;
+  } catch {
+    // Réduction impossible : on envoie la photo d'origine
+    return null;
+  }
+}
 
 // Animal affiché dans la popup de félicitations
 type Celebration = { idAnimal: number; nom: string; imageFiche: string };
@@ -120,19 +141,15 @@ export default function CaptureScreen() {
   const verrou = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [celebration, setCelebration] = useState<Celebration | null>(null);
+  const { couleurs, reduireAnimations } = useAccessibilite();
 
-  // Popup affichée quelques secondes, puis redirection vers la fiche de l'animal
-  useEffect(() => {
+  // Pas de redirection automatique (WCAG 2.2.1) : l'utilisateur choisit quand continuer
+  const voirDansCollection = () => {
     if (!celebration) return;
-    const minuterie = setTimeout(() => {
-      setCelebration(null);
-      router.push({
-        pathname: "/collection",
-        params: { animalId: String(celebration.idAnimal) },
-      });
-    }, 3200);
-    return () => clearTimeout(minuterie);
-  }, [celebration]);
+    const idAnimal = celebration.idAnimal;
+    setCelebration(null);
+    router.push({ pathname: "/collection", params: { animalId: String(idAnimal) } });
+  };
 
   const takePhoto = async () => {
     setErrorMessage("");
@@ -185,12 +202,15 @@ export default function CaptureScreen() {
     const delai = setTimeout(() => controleur.abort(), 45_000);
     try {
       const formulaire = new FormData();
+      const uriReduite = await reduirePhoto(photo);
       if (Platform.OS === "web") {
-        const fichier = photo.file ?? (await (await fetch(photo.uri)).blob());
-        formulaire.append("image", fichier, photo.fileName ?? "photo.jpg");
+        const fichier = uriReduite
+          ? await (await fetch(uriReduite)).blob()
+          : (photo.file ?? (await (await fetch(photo.uri)).blob()));
+        formulaire.append("image", fichier, uriReduite ? "photo.jpg" : (photo.fileName ?? "photo.jpg"));
       } else {
         // Expo 58 attend un fichier lisible (bytes), pas un simple objet URI.
-        formulaire.append("image", new ExpoFile(photo.uri));
+        formulaire.append("image", new ExpoFile(uriReduite ?? photo.uri));
       }
       const cookie =
         Platform.OS !== "web" ? await authClient.getCookie() : undefined;
@@ -237,14 +257,25 @@ export default function CaptureScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
         <Text style={styles.back}>← Retour</Text>
       </Pressable>
 
       <Text style={styles.title}>Capturer</Text>
 
       {photoUri ? (
-        <Image source={{ uri: photoUri }} style={styles.preview} />
+        <Image
+          source={{ uri: photoUri }}
+          style={styles.preview}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel="Photo à analyser"
+        />
       ) : (
         <View style={[styles.preview, styles.placeholder]}>
           <Text style={styles.previewText}>Aucune photo</Text>
@@ -256,6 +287,7 @@ export default function CaptureScreen() {
       <Pressable
         disabled={analyseEnCours}
         onPress={takePhoto}
+        accessibilityRole="button"
         style={({ pressed }) => [styles.button, pressed && { opacity: 0.6 }]}
       >
         <Text style={styles.buttonText}>
@@ -266,6 +298,7 @@ export default function CaptureScreen() {
       <Pressable
         disabled={analyseEnCours}
         onPress={pickImage}
+        accessibilityRole="button"
         style={({ pressed }) => [
           styles.button,
           styles.secondaryButton,
@@ -280,6 +313,9 @@ export default function CaptureScreen() {
         <Pressable
           disabled={analyseEnCours}
           onPress={analyserPhoto}
+          accessibilityRole="button"
+          accessibilityLabel={analyseEnCours ? "Analyse en cours" : "Reconnaître l’animal"}
+          accessibilityState={{ busy: analyseEnCours, disabled: analyseEnCours }}
           style={[styles.button, analyseEnCours && { opacity: 0.6 }]}
         >
           {analyseEnCours ? (
@@ -292,6 +328,7 @@ export default function CaptureScreen() {
       {resultat?.statut === "reconnu" ? (
         <Pressable
           onPress={() => router.push("/collection")}
+          accessibilityRole="button"
           style={[styles.button, styles.secondaryButton]}
         >
           <Text style={[styles.buttonText, styles.secondaryButtonText]}>
@@ -301,12 +338,24 @@ export default function CaptureScreen() {
       ) : null}
       {resultat ? (
         <View accessibilityLiveRegion="polite">
-          <Text style={styles.resultat}>
+          {/* Icône + texte + couleur : le résultat ne repose jamais sur la couleur seule */}
+          <Text
+            style={[
+              styles.resultat,
+              { color: resultat.statut === "reconnu" ? couleurs.succes : couleurs.erreur },
+            ]}
+          >
             {resultat.statut === "reconnu"
-              ? `${resultat.animal?.nom} — ${resultat.nouveauDeblocage ? "Nouvel animal débloqué !" : "Déjà débloqué, nouvelle capture enregistrée."}`
+              ? `✓ ${resultat.animal?.nom} — ${
+                  resultat.nouveauDeblocage
+                    ? "Nouvel animal débloqué !"
+                    : resultat.limiteAtteinte
+                      ? "Déjà dans ta collection. Tu as déjà 5 photos de cet animal : celle-ci n’est pas gardée."
+                      : "Déjà débloqué, nouvelle capture enregistrée."
+                }`
               : resultat.statut === "incertain"
-                ? "Photo trop incertaine. Reprends une photo plus nette de l’animal."
-                : "Cette espèce n’est pas encore disponible dans la collection."}
+                ? "✗ Photo trop incertaine. Reprends une photo plus nette de l’animal."
+                : "✗ Cette espèce n’est pas encore disponible dans la collection."}
           </Text>
           <Text style={styles.previewText}>
             Score du modèle : {Math.round(resultat.prediction.score * 100)} %
@@ -314,10 +363,16 @@ export default function CaptureScreen() {
         </View>
       ) : null}
       {celebration ? (
-        <Modal visible transparent animationType="fade">
+        <Modal
+          visible
+          transparent
+          animationType={reduireAnimations ? "none" : "fade"}
+          onRequestClose={() => setCelebration(null)}
+        >
           <View style={styles.celebrationFond}>
-            <Confettis />
-            <View style={styles.celebrationCarte}>
+            {/* Confettis coupés si l'utilisateur a demandé moins d'animations (WCAG 2.3.3) */}
+            {reduireAnimations ? null : <Confettis />}
+            <View style={styles.celebrationCarte} accessibilityViewIsModal>
               <Text style={styles.celebrationTitre}>Félicitations !</Text>
               <Text style={styles.celebrationSousTitre}>Nouvelle capture</Text>
               {photoAnimal(celebration.nom, celebration.imageFiche) ? (
@@ -325,11 +380,28 @@ export default function CaptureScreen() {
                   source={{ uri: photoAnimal(celebration.nom, celebration.imageFiche) ?? "" }}
                   style={styles.celebrationImage}
                   resizeMode="contain"
+                  accessible
+                  accessibilityRole="image"
+                  accessibilityLabel={`Photo : ${celebration.nom}`}
                 />
               ) : (
                 <Text style={styles.celebrationEmoji}>🐾</Text>
               )}
               <Text style={styles.celebrationNom}>{celebration.nom}</Text>
+              <Pressable
+                onPress={voirDansCollection}
+                style={({ pressed }) => [styles.button, pressed && { opacity: 0.6 }]}
+                accessibilityRole="button"
+              >
+                <Text style={styles.buttonText}>Voir dans ma collection</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setCelebration(null)}
+                style={styles.boutonFermer}
+                accessibilityRole="button"
+              >
+                <Text style={styles.back}>Fermer</Text>
+              </Pressable>
             </View>
           </View>
         </Modal>
@@ -347,6 +419,7 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   backButton: { alignSelf: "flex-start", paddingVertical: 12 },
+  boutonFermer: { paddingVertical: 12, paddingHorizontal: 24 },
   back: { color: colors.accent, fontSize: 16, fontFamily: fonts.semibold },
   title: {
     fontSize: 32,

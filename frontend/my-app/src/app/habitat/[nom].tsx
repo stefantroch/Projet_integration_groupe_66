@@ -41,7 +41,12 @@ export default function HabitatDetailScreen() {
         <Text style={styles.subtitle}>
           {error ? `Impossible de charger cet habitat (${error}).` : "Habitat introuvable."}
         </Text>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
           <Text style={styles.back}>← Retour</Text>
         </Pressable>
       </View>
@@ -50,11 +55,16 @@ export default function HabitatDetailScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
         <Text style={styles.back}>← Retour</Text>
       </Pressable>
 
-      <ImageHabitat imageUrl={habitat.imageUrl} />
+      <ImageHabitat imageUrl={habitat.imageUrl} nom={habitat.nom} />
 
       <Text style={styles.title}>{habitat.nom}</Text>
 

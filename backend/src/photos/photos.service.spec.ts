@@ -5,6 +5,7 @@ import { afterEach, vi } from 'vitest';
 const {
   chercherAnimal,
   premierAnimal,
+  capturesExistantes,
   transaction,
   debloquer,
   creerCapture,
@@ -13,6 +14,7 @@ const {
 } = vi.hoisted(() => ({
   chercherAnimal: vi.fn(),
   premierAnimal: vi.fn(),
+  capturesExistantes: vi.fn(),
   transaction: vi.fn(),
   debloquer: vi.fn(),
   creerCapture: vi.fn(),
@@ -33,6 +35,7 @@ vi.mock('../prisma/db.js', () => ({
     orm: {
       public: {
         Animal: { where: chercherAnimal },
+        Capture: { where: () => ({ all: capturesExistantes }) },
       },
     },
   },
@@ -66,6 +69,7 @@ describe('PhotosService', () => {
     );
     chercherAnimal.mockReset().mockReturnValue({ first: premierAnimal });
     premierAnimal.mockReset().mockResolvedValue(undefined);
+    capturesExistantes.mockReset().mockResolvedValue([]);
     const module: TestingModule = await Test.createTestingModule({
       providers: [PhotosService],
     }).compile();
@@ -109,6 +113,7 @@ describe('PhotosService', () => {
       statut: 'reconnu',
       nouveauDeblocage: true,
       dejaDebloque: false,
+      limiteAtteinte: false,
       capture: { idCapture: 10, dateCapture: '2026-11-24T12:00:00Z' },
     });
     expect(debloquer).toHaveBeenCalledWith(
@@ -189,6 +194,29 @@ describe('PhotosService', () => {
       nouveauDeblocage: false,
     });
     expect(creerCapture).toHaveBeenCalledOnce();
+  });
+
+  it('ne garde pas la photo quand la limite de 5 par animal est atteinte', async () => {
+    premierAnimal.mockResolvedValue({ idAnimal: 1, nom: 'Lion' });
+    capturesExistantes.mockResolvedValue(Array.from({ length: 5 }, (_, i) => ({ idCapture: i })));
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({
+            predictions: [{ species: 'panthera_leo', score: 0.9 }],
+          }),
+        ),
+    );
+    await expect(service.analyser(image, 7)).resolves.toMatchObject({
+      statut: 'reconnu',
+      dejaDebloque: true,
+      limiteAtteinte: true,
+      capture: null,
+    });
+    expect(ecrirePhoto).not.toHaveBeenCalled();
+    expect(transaction).not.toHaveBeenCalled();
   });
 
   it('nettoie la photo si la transaction échoue, sans masquer l’erreur DB', async () => {

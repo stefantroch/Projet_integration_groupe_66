@@ -7,11 +7,13 @@ import {
   ScrollView,
   StyleSheet,
   ActivityIndicator,
+  Switch,
 } from "react-native";
 import { Redirect, router } from "expo-router";
 import { authClient } from "@/lib/auth-client";
 import { getApi } from "@/lib/api";
 import { colors, fonts, radius } from "@/constants/theme";
+import { useAccessibilite } from "@/lib/accessibilite";
 
 export default function ProfilScreen() {
   const { data: session, isPending } = authClient.useSession();
@@ -70,6 +72,7 @@ export default function ProfilScreen() {
           <InfoRow label="Membre depuis" value={membreDepuis} />
         </View>
 
+        <SectionAccessibilite />
         <SectionPseudo pseudoActuel={user.name} />
         <SectionMotDePasse />
 
@@ -92,6 +95,72 @@ export default function ProfilScreen() {
         </Pressable>
       </View>
     </ScrollView>
+  );
+}
+
+// Réglages d'accessibilité, gardés sur l'appareil
+function SectionAccessibilite() {
+  const { daltonien, animationsReduites, couleurs, modifier } = useAccessibilite();
+  return (
+    <View style={styles.card}>
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        Accessibilité
+      </Text>
+      <LigneReglage
+        titre="Mode daltonien"
+        description="Bonnes et mauvaises réponses en bleu et orange au lieu de vert et rouge."
+        valeur={daltonien}
+        onChange={(v) => modifier({ daltonien: v })}
+      />
+      {/* Aperçu des deux couleurs utilisées, avec leur icône */}
+      <View style={styles.apercu} accessible accessibilityLabel="Aperçu des couleurs">
+        <Text style={[styles.apercuTexte, { color: couleurs.succes }]}>✓ Juste</Text>
+        <Text style={[styles.apercuTexte, { color: couleurs.erreur }]}>✗ Faux</Text>
+      </View>
+      <LigneReglage
+        titre="Réduire les animations"
+        description="Pas de confettis ni de fondus. Activé aussi si ton téléphone le demande."
+        valeur={animationsReduites}
+        onChange={(v) => modifier({ animationsReduites: v })}
+      />
+    </View>
+  );
+}
+
+function LigneReglage({
+  titre,
+  description,
+  valeur,
+  onChange,
+}: {
+  titre: string;
+  description: string;
+  valeur: boolean;
+  onChange: (valeur: boolean) => void;
+}) {
+  return (
+    <Pressable
+      style={styles.reglage}
+      onPress={() => onChange(!valeur)}
+      accessibilityRole="switch"
+      accessibilityLabel={titre}
+      accessibilityHint={description}
+      accessibilityState={{ checked: valeur }}
+    >
+      <View style={styles.reglageTextes}>
+        <Text style={styles.value}>{titre}</Text>
+        <Text style={styles.reglageDescription}>{description}</Text>
+      </View>
+      {/* L'interrupteur est décoratif : toute la ligne est cliquable et annoncée */}
+      <Switch
+        value={valeur}
+        onValueChange={onChange}
+        trackColor={{ false: colors.border, true: colors.accent }}
+        thumbColor={colors.text}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      />
+    </Pressable>
   );
 }
 
@@ -306,6 +375,19 @@ const styles = StyleSheet.create({
   },
   buttonDesactive: { opacity: 0.6 },
   buttonText: { color: colors.background, fontSize: 16, fontFamily: fonts.bold },
+  reglage: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 48,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: 12,
+  },
+  reglageTextes: { flex: 1, gap: 2 },
+  reglageDescription: { fontSize: 13, color: colors.textMuted, fontFamily: fonts.regular },
+  apercu: { flexDirection: "row", gap: 24, paddingLeft: 4 },
+  apercuTexte: { fontSize: 15, fontFamily: fonts.bold },
   error: { color: colors.error, fontFamily: fonts.regular },
   ok: { color: colors.accent, fontFamily: fonts.semibold },
   signOutButton: {

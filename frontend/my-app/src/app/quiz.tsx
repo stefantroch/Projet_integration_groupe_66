@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import * as Speech from "expo-speech";
 import { colors, fonts, radius } from "@/constants/theme";
+import { useAccessibilite } from "@/lib/accessibilite";
 
 type Niveau = "facile" | "difficile";
 
@@ -12,8 +13,6 @@ type Question = {
   bonne: number; // index de la bonne réponse dans options
   explication: string;
 };
-
-const VERT = "#6FD08C";
 
 const QUESTIONS: Record<Niveau, Question[]> = {
   facile: [
@@ -163,6 +162,8 @@ export default function QuizScreen() {
   const [choix, setChoix] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [termine, setTermine] = useState(false);
+  // Vert/rouge, ou bleu/orange en mode daltonien
+  const { couleurs } = useAccessibilite();
 
   const questions = niveau ? QUESTIONS[niveau] : [];
   const question = questions[index];
@@ -232,7 +233,12 @@ export default function QuizScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Pressable onPress={retour} style={styles.backButton}>
+      <Pressable
+        onPress={retour}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
         <Text style={styles.back}>← Retour</Text>
       </Pressable>
 
@@ -246,6 +252,7 @@ export default function QuizScreen() {
 
           <Pressable
             onPress={() => demarrer("facile")}
+            accessibilityRole="button"
             style={({ pressed }) => [styles.button, pressed && { opacity: 0.6 }]}
           >
             <Text style={styles.buttonText}>Facile · 10 questions</Text>
@@ -253,6 +260,7 @@ export default function QuizScreen() {
 
           <Pressable
             onPress={() => demarrer("difficile")}
+            accessibilityRole="button"
             style={({ pressed }) => [
               styles.button,
               styles.secondaryButton,
@@ -278,6 +286,7 @@ export default function QuizScreen() {
 
           <Pressable
             onPress={() => demarrer(niveau)}
+            accessibilityRole="button"
             style={({ pressed }) => [styles.button, pressed && { opacity: 0.6 }]}
           >
             <Text style={styles.buttonText}>Rejouer</Text>
@@ -285,6 +294,7 @@ export default function QuizScreen() {
 
           <Pressable
             onPress={() => setNiveau(null)}
+            accessibilityRole="button"
             style={({ pressed }) => [
               styles.button,
               styles.secondaryButton,
@@ -304,7 +314,13 @@ export default function QuizScreen() {
             </Text>
             <Text style={styles.progressText}>Score : {score}</Text>
           </View>
-          <View style={styles.track}>
+          <View
+            style={styles.track}
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="Progression du quiz"
+            accessibilityValue={{ min: 0, max: questions.length, now: index + (choix !== null ? 1 : 0) }}
+          >
             <View
               style={[
                 styles.fill,
@@ -342,27 +358,27 @@ export default function QuizScreen() {
                 key={i}
                 disabled={choix !== null}
                 onPress={() => repondre(i)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  reponduEtBonne ? `${option}, bonne réponse` : reponduEtFausse ? `${option}, mauvaise réponse` : option
+                }
+                accessibilityState={{ disabled: choix !== null, selected: estChoisie }}
                 style={({ pressed }) => [
                   styles.option,
-                  reponduEtBonne && { borderColor: VERT, backgroundColor: "rgba(111,208,140,0.15)" },
-                  reponduEtFausse && {
-                    borderColor: colors.error,
-                    backgroundColor: "rgba(255,111,97,0.15)",
-                  },
+                  reponduEtBonne && { borderColor: couleurs.succes, borderWidth: 3 },
+                  reponduEtFausse && { borderColor: couleurs.erreur, borderWidth: 3, borderStyle: "dashed" },
                   pressed && choix === null && { opacity: 0.6 },
                 ]}
               >
-                <Text style={styles.optionText}>{option}</Text>
-                {reponduEtBonne ? (
-                  <Text style={[styles.optionMarque, { color: VERT }]}>
-                    ✓ Bonne réponse
-                  </Text>
-                ) : null}
-                {reponduEtFausse ? (
-                  <Text style={[styles.optionMarque, { color: colors.error }]}>
-                    ✗ Ta réponse, incorrecte
-                  </Text>
-                ) : null}
+                {/* Icône en plus de la couleur (WCAG 1.4.1) : ✓ bonne réponse, ✗ mauvais choix */}
+                <View style={styles.optionLigne}>
+                  <Text style={[styles.optionText, styles.optionTexteFlex]}>{option}</Text>
+                  {reponduEtBonne ? (
+                    <Text style={[styles.optionIcone, { color: couleurs.succes }]}>✓</Text>
+                  ) : reponduEtFausse ? (
+                    <Text style={[styles.optionIcone, { color: couleurs.erreur }]}>✗</Text>
+                  ) : null}
+                </View>
               </Pressable>
             );
           })}
@@ -372,17 +388,17 @@ export default function QuizScreen() {
               <Text
                 style={[
                   styles.feedbackTitre,
-                  { color: choix === question.bonne ? VERT : colors.error },
+                  { color: choix === question.bonne ? couleurs.succes : couleurs.erreur },
                 ]}
               >
-                {choix === question.bonne ? "Bonne réponse !" : "Raté !"}
+                {choix === question.bonne ? "✓ Bonne réponse !" : "✗ Raté !"}
               </Text>
               <Text style={styles.feedbackTexte}>{question.explication}</Text>
 
               <Pressable
                 onPress={lireExplication}
                 accessibilityRole="button"
-                accessibilityLabel="Écouter le résultat et l'explication"
+                accessibilityLabel="Écouter le résultat et l’explication"
                 style={({ pressed }) => [
                   styles.button,
                   styles.secondaryButton,
@@ -396,6 +412,7 @@ export default function QuizScreen() {
 
               <Pressable
                 onPress={suivant}
+            accessibilityRole="button"
                 style={({ pressed }) => [styles.button, pressed && { opacity: 0.6 }]}
               >
                 <Text style={styles.buttonText}>
@@ -491,7 +508,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   optionText: { fontSize: 16, fontFamily: fonts.semibold, color: colors.text },
-  optionMarque: { fontSize: 14, fontFamily: fonts.bold, marginTop: 4 },
+  optionLigne: { flexDirection: "row", alignItems: "center", gap: 12 },
+  optionTexteFlex: { flex: 1 },
+  optionIcone: { fontSize: 22, fontFamily: fonts.extrabold },
 
   feedback: { gap: 8, marginTop: 4 },
   feedbackTitre: { fontSize: 18, fontFamily: fonts.extrabold, textAlign: "center" },
