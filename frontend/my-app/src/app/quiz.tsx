@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { router } from "expo-router";
+import * as Speech from "expo-speech";
 import { colors, fonts, radius } from "@/constants/theme";
 import { useAccessibilite } from "@/lib/accessibilite";
 
@@ -167,6 +168,29 @@ export default function QuizScreen() {
   const questions = niveau ? QUESTIONS[niveau] : [];
   const question = questions[index];
 
+  // Coupe la lecture audio si on quitte l'écran
+  useEffect(() => () => {
+    Speech.stop();
+  }, []);
+
+  // Lecture à voix haute (pour les personnes malvoyantes)
+  const lire = (texte: string) => {
+    Speech.stop();
+    Speech.speak(texte, { language: "fr-FR" });
+  };
+
+  const lireQuestion = () => {
+    if (!question) return;
+    const options = question.options.map((o, i) => `Option ${i + 1} : ${o}.`).join(" ");
+    lire(`${question.question} ${options}`);
+  };
+
+  const lireExplication = () => {
+    if (!question || choix === null) return;
+    const titre = choix === question.bonne ? "Bonne réponse !" : "Raté !";
+    lire(`${titre} ${question.explication}`);
+  };
+
   const demarrer = (n: Niveau) => {
     setNiveau(n);
     setIndex(0);
@@ -190,6 +214,7 @@ export default function QuizScreen() {
   };
 
   const suivant = () => {
+    Speech.stop();
     if (index + 1 >= questions.length) {
       setTermine(true);
     } else {
@@ -308,6 +333,21 @@ export default function QuizScreen() {
             <Text style={styles.question}>{question.question}</Text>
           </View>
 
+          <Pressable
+            onPress={lireQuestion}
+            accessibilityRole="button"
+            accessibilityLabel="Écouter la question et les réponses"
+            style={({ pressed }) => [
+              styles.button,
+              styles.secondaryButton,
+              pressed && { opacity: 0.6 },
+            ]}
+          >
+            <Text style={[styles.buttonText, styles.secondaryButtonText]}>
+              🔊 Écouter la question
+            </Text>
+          </Pressable>
+
           {question.options.map((option, i) => {
             const estBonne = i === question.bonne;
             const estChoisie = i === choix;
@@ -354,6 +394,21 @@ export default function QuizScreen() {
                 {choix === question.bonne ? "✓ Bonne réponse !" : "✗ Raté !"}
               </Text>
               <Text style={styles.feedbackTexte}>{question.explication}</Text>
+
+              <Pressable
+                onPress={lireExplication}
+                accessibilityRole="button"
+                accessibilityLabel="Écouter le résultat et l’explication"
+                style={({ pressed }) => [
+                  styles.button,
+                  styles.secondaryButton,
+                  pressed && { opacity: 0.6 },
+                ]}
+              >
+                <Text style={[styles.buttonText, styles.secondaryButtonText]}>
+                  🔊 Écouter l’explication
+                </Text>
+              </Pressable>
 
               <Pressable
                 onPress={suivant}
