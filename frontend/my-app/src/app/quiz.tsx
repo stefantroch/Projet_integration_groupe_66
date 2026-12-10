@@ -236,7 +236,7 @@ export default function QuizScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Pressable
         onPress={retour}
         style={styles.backButton}
@@ -432,9 +432,8 @@ export default function QuizScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   container: {
-    flexGrow: 1,
-    backgroundColor: colors.background,
     width: "100%",
     maxWidth: 600,
     alignSelf: "center",
