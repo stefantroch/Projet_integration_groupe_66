@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet, ImageBackground } from "react-native";
+import { View, Text, Pressable, ScrollView, StyleSheet, ImageBackground } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { colors, fonts, radius } from "@/constants/theme";
 import { photoAccueil } from "@/lib/photos";
@@ -65,7 +65,7 @@ export default function AccueilScreen() {
   const sectionDuBas = sections[4];
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scroll}>
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.logo}>Capturama</Text>
@@ -92,7 +92,7 @@ export default function AccueilScreen() {
           <Tuile section={sectionDuBas} />
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -100,8 +100,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  scroll: {
+    flexGrow: 1,
     padding: 24,
     paddingTop: 60,
+    paddingBottom: 48,
   },
   content: {
     width: "100%",
