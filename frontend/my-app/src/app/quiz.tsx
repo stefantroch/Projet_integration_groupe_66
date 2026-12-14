@@ -174,21 +174,25 @@ export default function QuizScreen() {
   }, []);
 
   // Lecture à voix haute (pour les personnes malvoyantes)
-  const lire = (texte: string) => {
-    Speech.stop();
-    Speech.speak(texte, { language: "fr-FR" });
+  // Sur le web, attendre l'arrêt de la lecture précédente évite que Chrome ignore la nouvelle
+  const lire = async (texte: string) => {
+    await Speech.stop();
+    Speech.speak(texte, {
+      language: "fr-FR",
+      onError: (e) => console.warn("Lecture audio impossible :", e),
+    });
   };
 
   const lireQuestion = () => {
     if (!question) return;
     const options = question.options.map((o, i) => `Option ${i + 1} : ${o}.`).join(" ");
-    lire(`${question.question} ${options}`);
+    void lire(`${question.question} ${options}`);
   };
 
   const lireExplication = () => {
     if (!question || choix === null) return;
     const titre = choix === question.bonne ? "Bonne réponse !" : "Raté !";
-    lire(`${titre} ${question.explication}`);
+    void lire(`${titre} ${question.explication}`);
   };
 
   const demarrer = (n: Niveau) => {
@@ -232,7 +236,7 @@ export default function QuizScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Pressable
         onPress={retour}
         style={styles.backButton}
@@ -428,9 +432,8 @@ export default function QuizScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   container: {
-    flexGrow: 1,
-    backgroundColor: colors.background,
     width: "100%",
     maxWidth: 600,
     alignSelf: "center",
