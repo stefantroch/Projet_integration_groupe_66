@@ -100,7 +100,12 @@ export default function SuccesScreen() {
     return (
       <View style={[styles.container, { justifyContent: "center", padding: 24 }]}>
         <Text style={styles.subtitle}>Impossible de charger les succès ({error}).</Text>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
           <Text style={styles.back}>← Retour</Text>
         </Pressable>
       </View>
@@ -109,7 +114,12 @@ export default function SuccesScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        accessibilityRole="button"
+        accessibilityLabel="Retour"
+      >
         <Text style={styles.back}>← Retour</Text>
       </Pressable>
 
@@ -150,7 +160,8 @@ export default function SuccesScreen() {
             <View
               key={badge.idTrophee}
               style={[styles.card, !badge.obtenu && styles.cardLocked]}
-              accessibilityLabel={`${badge.nom}, ${badge.obtenu ? "obtenu" : "non obtenu"}`}
+              accessible
+              accessibilityLabel={`Badge ${badge.nom}, ${badge.obtenu ? "obtenu" : `non obtenu : ${badge.conditionObtention}`}`}
             >
               <Image
                 source={badgeImage(badge.icone)}

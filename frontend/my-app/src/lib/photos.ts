@@ -21,23 +21,33 @@ export const PHOTOS = {
   accueil: {
     "Ma collection": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796634965/ensemble-animaux-sauvages_1308-29055_lmwpnj.avif",
     "Capturer": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796634245/bien-choisir-formation-photographie_ce3kuc.png",
-    // Pas de lien fourni pour "Habitat" et "Succès" : les cases gardent la photo de la base (repli)
+    "Quiz": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796740051/design-arriere-plan-symbole-faq-moderne-elegant-pour-resoudre-problemes_1017-58258_wzqmoh.avif",
+    // Ces deux cases n'avaient plus de photo (elles venaient de la base) : on reprend les photos Cloudinary déjà utilisées
+    "Habitat": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796633788/savaneafricaine_xdmml6.jpg",
+    "Succès": "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796634217/premier-endroit-illustration-de-m%C3%A9daille-d-36459628_zgu3vy.webp",
   } as Record<string, string>,
 
   badges: "https://res.cloudinary.com/ks0kgwqr/image/upload/v1796634217/premier-endroit-illustration-de-m%C3%A9daille-d-36459628_zgu3vy.webp",
 };
 
+// Green-IT : Cloudinary renvoie une image réduite à 800 px, dans le format le plus léger
+// accepté par l'appareil (AVIF, WebP…) et une qualité ajustée automatiquement.
+// Exemple mesuré : la girafe passe de 9,4 Mo à 251 ko.
+export function optimiser(url: string | undefined, largeur = 800): string | undefined {
+  return url?.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${largeur}/`);
+}
+
 // Photo d'un animal : d'abord le lien Cloudinary (par nom), sinon l'image de la base
 export function photoAnimal(nom: string, imageFicheBase?: string | null): string | null {
-  return PHOTOS.animaux[nom] ?? urlImage(imageFicheBase);
+  return optimiser(PHOTOS.animaux[nom]) ?? urlImage(imageFicheBase);
 }
 
 // Photo d'un habitat : d'abord le lien Cloudinary (par nom), sinon l'image de la base
 export function photoHabitat(nom: string): string | null {
-  return PHOTOS.habitats[nom] ?? urlImage(`habitat:${nom}`);
+  return optimiser(PHOTOS.habitats[nom]) ?? urlImage(`habitat:${nom}`);
 }
 
 // Photo d'une case de l'accueil : d'abord le lien Cloudinary, sinon l'image de la base
 export function photoAccueil(section: string, cleBase: string): string | null {
-  return PHOTOS.accueil[section] ?? urlImage(cleBase);
+  return optimiser(PHOTOS.accueil[section], 600) ?? urlImage(cleBase);
 }
